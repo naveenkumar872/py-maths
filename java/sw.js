@@ -1,5 +1,5 @@
-// Offline cache for Programming in Java (U23ITTCO2)
-const CACHE = 'java-all-chapters-v8';
+// Offline cache for Programming in Java (23UAI015)
+const CACHE = 'java-all-chapters-v9';
 
 const CORE = [
   './',

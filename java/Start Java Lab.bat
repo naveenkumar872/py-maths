@@ -1,8 +1,8 @@
 @echo off
-title Programming in Java - U23ITTCO2
+title Programming in Java - 23UAI015
 cd /d "%~dp0.."
 echo.
-echo   Programming in Java (U23ITTCO2) - Unit I Interactive Workbook
+echo   Programming in Java (23UAI015) - Interactive Workbook
 echo   -------------------------------------------------------------
 echo   Opening http://localhost:8000/java/ in your browser.
 echo   Keep this window open while you use the lab. Close it when you finish.

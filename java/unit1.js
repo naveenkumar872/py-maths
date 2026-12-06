@@ -89,7 +89,7 @@ const SEC_01 = [
         t: 'Entry point main() & formatted output',
         code: `public class CourseInfo {
     public static void main(String[] args) {
-        System.out.println("Course: U23ITTCO2");
+        System.out.println("Course: 23UAI015");
         System.out.printf("Credits: %d%n", 3);
     }
 }`

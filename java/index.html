@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Programming in Java · U23ITTCO2</title>
+  <title>Programming in Java · 23UAI015</title>
   <link rel="stylesheet" href="../vendor/fonts/fonts.css">
   <link rel="stylesheet" href="../vendor/codemirror/codemirror.css">
   <style>
@@ -2060,7 +2060,7 @@
 
     function renderSide() {
       const curSec = PAGES[cur].sec ? PAGES[cur].sec.id : null;
-      let h = `<a class="brand" data-i="0" title="Chapter ${CH.num} overview"><img class="slogo" src="../assets/smvec-logo.png" alt="SMVEC"><div class="d">B.Tech. IT · Sem IV · U23ITTCO2</div><div class="n">Chapter ${CH.num} · ${CH.unit}: ${CH.title}</div><div class="s">Programming in Java</div></a>`;
+      let h = `<a class="brand" data-i="0" title="Chapter ${CH.num} overview"><img class="slogo" src="../assets/smvec-logo.png" alt="SMVEC"><div class="d">B.Tech. AI &amp; DS · Sem IV · 23UAI015</div><div class="n">Chapter ${CH.num} · ${CH.unit}: ${CH.title}</div><div class="s">Programming in Java</div></a>`;
       h += `<div style="display:flex;gap:4px;margin:0 6px 10px;flex-wrap:wrap">${CHAPTERS.map((c, idx) => `<button class="${idx === chIdx ? 'pri' : ''}" data-ch="${idx}" style="flex:1;padding:4px 6px;font-size:.74em">Ch ${c.num}</button>`).join('')}</div>`;
       h += `<a class="${cur === 0 ? 'on' : ''}" data-i="0" style="margin-bottom:4px"><span class="ck">⌂</span>Chapter ${CH.num} overview</a>`;
       let pi = 1;
@@ -2115,7 +2115,7 @@
       m.innerHTML = `<div class="cover"><section class="hero">
     <div class="band"><img class="logo" src="../assets/smvec-logo.png" alt="SMVEC"></div>
     <div class="body">
-      <p class="prog">Department of Information Technology · B.Tech. Semester IV</p>
+      <p class="prog">Department of Artificial Intelligence and Data Science · B.Tech. Semester IV</p>
       <span class="daytag" style="margin-top:14px">${CH.unit} · CHAPTER ${CH.num}</span>
       <h1>Programming in Java: ${CH.title}</h1>
       <p class="lead">${CH.lead}</p>
@@ -2357,7 +2357,7 @@
       document.getElementById('prevL').onclick = () => go(cur - 1);
       if (solvedItems.length) {
         document.getElementById('dlJava').onclick = () => {
-          let txt = `// Programming in Java (U23ITTCO2) - Chapter ${CH.num} (${CH.unit}) Solved Solutions\n\n`;
+          let txt = `// Programming in Java (23UAI015) - Chapter ${CH.num} (${CH.unit}) Solved Solutions\n\n`;
           solvedItems.forEach(it => { txt += `// === ${it.title} (${it.label}) ===\n${it.code}\n\n`; });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));

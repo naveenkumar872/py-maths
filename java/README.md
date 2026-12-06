@@ -1,10 +1,10 @@
-# Programming in Java (U23ITTCO2) — Chapter-wise Interactive Workbook
+# Programming in Java (23UAI015) — Chapter-wise Interactive Workbook
 
 Built with the same design, slide deck, animations, live code runner, step-by-step memory tracer, predict-the-output, and automated coding tasks as `Day 3 Maths Lab`.
 
 ## Course Details
-- **Department:** Information Technology (B.Tech. Semester IV)
-- **Course Code:** U23ITTCO2 (ES, TE)
+- **Department:** Artificial Intelligence and Data Science (B.Tech. Semester IV)
+- **Course Code:** 23UAI015 (ES, TE)
 - **Credits:** 3 (L: 3, T: -, P: -) · **Marks:** CAM 25 + ESE 75 = 100
 
 ## Chapter Status
