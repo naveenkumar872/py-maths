@@ -4,18 +4,12 @@ services:
     runtime: static
     staticPublishPath: .
     routes:
-      - type: rewrite
+      - type: redirect
         source: /linux
-        destination: /linux/index.html
-      - type: rewrite
-        source: /linux/*
-        destination: /linux/index.html
-      - type: rewrite
+        destination: /linux/
+      - type: redirect
         source: /java
-        destination: /java/index.html
-      - type: rewrite
-        source: /java/*
-        destination: /java/index.html
+        destination: /java/
     headers:
       - path: /vendor/*
         name: Cache-Control
