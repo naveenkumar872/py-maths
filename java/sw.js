@@ -1,5 +1,5 @@
 // Offline cache for Programming in Java (23UAI015)
-const CACHE = 'java-all-chapters-v11';
+const CACHE = 'java-all-chapters-v12';
 
 const CORE = [
   './',
