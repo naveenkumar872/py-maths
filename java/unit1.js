@@ -9,23 +9,24 @@ const SEC_01 = [
     notes: 'Highlight why Java removed pointers and manual memory management compared to C++.',
     slides: [
       {
-        k: 'History', lv: 'b', t: 'Origin & Evolution of Java',
-        b: `<p class="big">Java was created by <b>James Gosling</b> and the Green Team at Sun Microsystems in <b>1991</b> (originally named <b>Oak</b>, renamed <b>Java</b> in 1995).</p>
+        k: 'History', lv: 'b', t: 'Origin & Evolution of Java (1991–Present)',
+        b: `<p class="big">Created in <b>June 1991</b> by <b>James Gosling</b>, <b>Mike Sheridan</b>, and <b>Patrick Naughton</b> at <b>Sun Microsystems</b>.</p>
         <ul>
-          <li><b>Motto:</b> <i>Write Once, Run Anywhere (WORA)</i>.</li>
-          <li><b>Milestones:</b> Java 1.0 (1996) → Java 5 (Generics) → Java 8 (Lambdas) → Java 17 &amp; 21 (LTS).</li>
+          <li><b>I. Origins &amp; Naming (1991–1995):</b> Started as <i>The Green Project</i> for digital devices (set-top boxes, TVs) → <b>Greentalk (<code>.gt</code>)</b> → <b>Oak</b> → renamed <b>Java</b> in <b>1995</b> (after Indonesian Java coffee).</li>
+          <li><b>II. Public Launch (Jan 23, 1996):</b> <b>JDK 1.0</b> (~212 classes across 8 core packages: <code>java.lang</code>, <code>java.io</code>, <code>java.util</code>, <code>java.net</code>, <code>java.awt</code>, <code>java.applet</code>, <code>java.awt.image</code>, <code>java.awt.peer</code>).</li>
+          <li><b>III. Evolution:</b> <b>Java 2 (J2SE 1.2, 1998)</b> → Open-sourced under GNU GPL (2006) &amp; Oracle acquisition (2010) → <b>Java 9 (2017)</b> Module System (<i>Project Jigsaw</i>) → LTS releases: <b>Java 8, 11, 17, 21</b>.</li>
         </ul>`
       },
       {
-        k: 'Features', lv: 'b', t: 'Key Features of Java',
+        k: 'Features', lv: 'b', t: 'Key Features of Java (6 Pillars)',
         b: `<div class="cols"><div><ul>
-          <li><b>Simple &amp; Object-Oriented:</b> Clean syntax, everything inside classes.</li>
-          <li><b>Platform Independent:</b> Compiles to bytecode, not OS-specific machine code.</li>
-          <li><b>Robust &amp; Secure:</b> Strong typing + automatic Garbage Collection.</li>
+          <li><b>Core Architectural:</b> Platform-independent (WORA), OOP, <b>Architecture-Neutral</b> (fixed primitive sizes: <code>int</code> is always 4 bytes on 32/64-bit).</li>
+          <li><b>Safety &amp; Reliability:</b> Automatic Garbage Collection, <b>Robust</b> (compile-time + runtime checks &amp; exceptions), <b>Secure</b> (no explicit pointers, runs in JVM sandbox).</li>
+          <li><b>Execution:</b> High performance via <b>JIT</b> compiler &amp; built-in <b>Multithreading</b>.</li>
         </ul></div><div><ul>
-          <li><b>Multithreaded:</b> Built-in concurrent execution.</li>
-          <li><b>High Performance:</b> JIT compiler optimizes hot code at runtime.</li>
-          <li><b>Portable &amp; Distributed:</b> Standardised sizes across all platforms.</li>
+          <li><b>Simple Syntax:</b> Clean C++-like syntax without pointer arithmetic or operator overloading.</li>
+          <li><b>Distributed &amp; Rich Ecosystem:</b> Standard libraries for networking (<b>RMI</b>, <b>HTTP</b>) and database connectivity (<b>JDBC</b>).</li>
+          <li><b>Modern Functional (Java 8+):</b> <b>Lambda expressions</b>, <b>Streams API</b>, and functional interfaces.</li>
         </ul></div></div>`
       }
     ],
@@ -75,13 +76,17 @@ const SEC_01 = [
         b: `<div class="anim" data-anim="jvmFlow"></div>`
       },
       {
-        k: 'Comparison', lv: 'a', t: 'JDK vs JRE vs JVM',
+        k: 'Comparison', lv: 'a', t: 'JDK Tools, Compile Phase & Runtime Phase',
         b: `<table class="t">
-          <tr><th>Component</th><th>Role</th><th>Contains</th></tr>
+          <tr><th>Component</th><th>Role</th><th>Key Contents / Tools</th></tr>
           <tr><td><code>JVM</code></td><td>Executes <code>.class</code> bytecode</td><td>ClassLoader, Bytecode Verifier, Interpreter + JIT</td></tr>
-          <tr><td><code>JRE</code></td><td>Runs Java applications</td><td>JVM + Core Class Libraries</td></tr>
-          <tr><td><code>JDK</code></td><td>Develops &amp; compiles Java</td><td>JRE + <code>javac</code> compiler + dev tools</td></tr>
-        </table>`
+          <tr><td><code>JRE</code></td><td>Runs Java applications</td><td>JVM + Core Libraries (<code>java.lang</code>, <code>java.util</code>, <code>java.io</code>)</td></tr>
+          <tr><td><code>JDK</code></td><td>Develops &amp; compiles Java</td><td>JRE + <code>javac</code> (compiler), <code>jdb</code> (debugger), <code>jar</code> (archiver), <code>javadoc</code></td></tr>
+        </table>
+        <div class="cols">
+          <div><b>Compile Time (JDK):</b> 1. Write <code>.java</code> → 2. Invoke <code>javac</code> → 3. Verify syntax &amp; types → 4. Generate <code>.class</code> bytecode.</div>
+          <div><b>Runtime (JRE/JVM):</b> 1. Run <code>java</code> → 2. ClassLoader → 3. Bytecode Verifier → 4. Interpreter + JIT → 5. CPU execution.</div>
+        </div>`
       }
     ],
     examples: [
@@ -119,6 +124,67 @@ const SEC_01 = [
   },
 
   {
+    id: 's1_2b',
+    title: 'Anatomy of a Sample Java Program',
+    sub: 'Understanding class, main(), public, static, void, String[] args, comments, and braces.',
+    notes: 'Explain every single keyword in public static void main(String[] args) and why filename must match the public class name.',
+    slides: [
+      {
+        k: 'Program Structure', lv: 'b', t: 'Dissecting a Java Program Line by Line',
+        b: `${cb(`// Single-line comment (ignored by javac)\npublic class Example {\n    public static void main(String[] args) {\n        System.out.println("Hello Java");\n    }\n}`)}
+        <ul>
+          <li><code>public class Example</code> — Every Java program lives inside a class; the file name (<code>Example.java</code>) must match exact capitalization.</li>
+          <li><code>{ ... }</code> — Curly braces group blocks of code for classes and methods.</li>
+        </ul>`
+      },
+      {
+        k: 'Entry Point', lv: 'a', t: 'Why public static void main(String[] args)?',
+        b: `<table class="t">
+          <tr><th>Keyword</th><th>Meaning</th></tr>
+          <tr><td><code>public</code></td><td>Allows the JVM to access <code>main()</code> from outside the class.</td></tr>
+          <tr><td><code>static</code></td><td>Allows JVM to run <code>main()</code> without creating an object first.</td></tr>
+          <tr><td><code>void</code></td><td>Specifies that <code>main()</code> returns no value when it finishes.</td></tr>
+          <tr><td><code>String[] args</code></td><td>Accepts command-line arguments as an array of text strings.</td></tr>
+        </table>`
+      }
+    ],
+    examples: [
+      {
+        t: 'Sample program with comments & class structure',
+        code: `// A simple Java program to print a greeting
+public class Example {
+    public static void main(String[] args) {
+        System.out.println("Hello Java");
+        System.out.println("Mandatory JVM entry point!");
+    }
+}`
+      }
+    ],
+    predict: [
+      {
+        lv: 'b',
+        code: `public class Example {
+    public static void main(String[] args) {
+        // System.out.println("Hidden");
+        System.out.println("Visible");
+    }
+}`,
+        opts: ['Visible', 'Hidden\nVisible', 'Hidden', 'Compile error'],
+        ans: 'Visible',
+        why: 'Single-line comments starting with // are completely ignored by the Java compiler.'
+      }
+    ],
+    tryit: [
+      {
+        label: 'Task A · Basic',
+        prompt: 'Write a complete <code>public class Hello</code> with <code>main(String[] args)</code> that prints <code>Hello Java</code>.',
+        starter: `public class Hello {\n    // Add main method here\n    \n}`,
+        tests: [{ label: 'Prints Hello Java', exact: 'Hello Java' }]
+      }
+    ]
+  },
+
+  {
     id: 's1_3',
     title: 'Data Types & Variables',
     sub: 'The 8 primitive types, variable declarations, and type casting.',
@@ -138,6 +204,22 @@ const SEC_01 = [
       {
         k: 'Memory · Animated', lv: 'r', t: 'Memory Boxes, Widening & Narrowing',
         b: `<div class="anim" data-anim="dataTypes"></div>`
+      },
+      {
+        k: 'Reference Types & Variables', lv: 'a', t: 'Non-Primitive Types & Types of Variables',
+        b: `<div class="cols">
+          <div>${lab('Primitive vs Non-Primitive (Reference)')}
+          <ul>
+            <li><b>Primitive:</b> Built-in, fixed size, cannot be <code>null</code>, no methods.</li>
+            <li><b>Non-Primitive:</b> Stores memory address (reference), can be <code>null</code>, has methods (e.g. <code>String</code>, <code>Arrays</code>, <code>Scanner</code>, Interfaces).</li>
+          </ul></div>
+          <div>${lab('3 Types of Variables')}
+          <ul>
+            <li><b>Local:</b> Inside a method/block; <b>no default value</b> (must initialize before use).</li>
+            <li><b>Instance:</b> Inside class, outside methods; per object; default <code>0 / false / null</code>.</li>
+            <li><b>Static (Class):</b> Declared with <code>static</code>; shared by all objects.</li>
+          </ul></div>
+        </div>`
       }
     ],
     examples: [
@@ -193,9 +275,16 @@ const SEC_01 = [
         ${cb(`int x = 10;\nx += 5;    // 15\nx++;       // 16`)}</div></div>`
       },
       {
-        k: 'Ternary', lv: 'a', t: 'Ternary Operator & Precedence',
-        b: `<p>The ternary operator <code>cond ? val1 : val2</code> is a compact expression for choosing between two values.</p>
-        ${cb(`int a = 15, b = 20;\nint max = (a > b) ? a : b; // 20`)}`
+        k: 'Ternary & Modern Java', lv: 'a', t: '6 Expression Categories & Modern Lambdas',
+        b: `<table class="t">
+          <tr><th>Category</th><th>Operators / Syntax</th><th>Example</th></tr>
+          <tr><td>Arithmetic</td><td><code>+ - * / %</code></td><td><code>10 + 5 * 2 → 20</code></td></tr>
+          <tr><td>Relational</td><td><code>== != &lt; &lt;= &gt; &gt;=</code></td><td><code>age &gt;= 18 → true/false</code></td></tr>
+          <tr><td>Logical</td><td><code>&amp;&amp; || !</code></td><td><code>(age &gt;= 18) &amp;&amp; hasLicense</code></td></tr>
+          <tr><td>Assignment</td><td><code>= += -=</code></td><td><code>x = 5</code> (evaluates to 5)</td></tr>
+          <tr><td>Ternary</td><td><code>cond ? a : b</code></td><td><code>(score &gt;= 50) ? "Pass" : "Fail"</code></td></tr>
+          <tr><td>Modern (Java 8+)</td><td>Lambda <code>-&gt;</code> &amp; Switch expr</td><td><code>(a, b) -&gt; a + b</code></td></tr>
+        </table>`
       }
     ],
     examples: [
@@ -232,6 +321,79 @@ const SEC_01 = [
         prompt: 'Convert <code>double c = 37.0</code> to Fahrenheit using <code>(c * 9.0 / 5.0) + 32</code> and print it.',
         starter: `public class Main {\n    public static void main(String[] args) {\n        double c = 37.0;\n        // Compute and print Fahrenheit\n        \n    }\n}`,
         tests: [{ label: 'Prints 98.6', exact: '98.6' }]
+      }
+    ]
+  },
+
+  {
+    id: 's1_4b',
+    title: 'Input / Output: System & Scanner Class',
+    sub: 'System.out, System.in, System.err, utility methods, and reading user input with java.util.Scanner.',
+    notes: 'Warn students about the classic Scanner gotcha: calling nextLine() right after nextInt() reads the leftover newline unless an extra nextLine() consumes it.',
+    slides: [
+      {
+        k: 'System Class', lv: 'b', t: 'The System Class (java.lang)',
+        b: `<p><code>System</code> is built into <code>java.lang</code> (no import needed) and cannot be instantiated (<code>new System()</code> is disallowed).</p>
+        <ul>
+          <li><code>System.out</code> — Standard output stream (prints text to console).</li>
+          <li><code>System.in</code> — Standard input stream (raw bytes from keyboard; passed to <code>Scanner</code>).</li>
+          <li><code>System.err</code> — Standard error stream (displays error messages).</li>
+          <li><b>Utilities:</b> <code>System.exit(0)</code> terminates the program; <code>System.currentTimeMillis()</code> returns time in milliseconds.</li>
+        </ul>`
+      },
+      {
+        k: 'Scanner Class', lv: 'a', t: 'Reading Input with java.util.Scanner',
+        b: `<p><b>3 Steps:</b> (1) <code>import java.util.Scanner;</code> → (2) <code>Scanner sc = new Scanner(System.in);</code> → (3) <code>sc.close();</code></p>
+        <table class="t">
+          <tr><th>Method</th><th>Reads</th></tr>
+          <tr><td><code>nextInt()</code> / <code>nextDouble()</code></td><td>An <code>int</code> / <code>double</code></td></tr>
+          <tr><td><code>nextBoolean()</code></td><td>A <code>boolean</code> (<code>true</code> or <code>false</code>)</td></tr>
+          <tr><td><code>next()</code></td><td>A single word (stops at whitespace)</td></tr>
+          <tr><td><code>nextLine()</code></td><td>An entire line including spaces</td></tr>
+        </table>
+        <div class="note m"><b>Watch out:</b> Call an extra <code>sc.nextLine();</code> after <code>nextInt()</code> to consume the leftover newline before reading a full line!</div>`
+      }
+    ],
+    examples: [
+      {
+        t: 'Reading age and full name with Scanner',
+        code: `import java.util.Scanner;
+public class UserInputDemo {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner("20\\nAsha Devi\\n");
+        int age = sc.nextInt();
+        sc.nextLine(); // consume leftover newline
+        String fullName = sc.nextLine();
+        System.out.println("Hello " + fullName + ", you are " + age + " years old.");
+        sc.close();
+    }
+}`
+      }
+    ],
+    predict: [
+      {
+        lv: 'a',
+        code: `import java.util.Scanner;
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner("Java 21");
+        String word = sc.next();
+        int ver = sc.nextInt();
+        System.out.println(word + "-" + ver);
+        sc.close();
+    }
+}`,
+        opts: ['Java-21', 'Java 21-0', '21-Java', 'Error'],
+        ans: 'Java-21',
+        why: 'next() reads the single token "Java" (stopping at the space), and nextInt() reads 21.'
+      }
+    ],
+    tryit: [
+      {
+        label: 'Task A · Basic',
+        prompt: 'Use <code>Scanner sc = new Scanner("10 25");</code>, read two integers with <code>nextInt()</code>, and print their sum.',
+        starter: `import java.util.Scanner;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner("10 25");\n        // Read two ints and print their sum\n        \n        sc.close();\n    }\n}`,
+        tests: [{ label: 'Prints 35', exact: '35' }]
       }
     ]
   },
@@ -416,7 +578,10 @@ const QUIZ_01 = [
   { q: 'What is the size of int in Java?', o: ['2 bytes', '4 bytes', '8 bytes', 'OS dependent'], a: '4 bytes' },
   { q: 'What does 9 / 4 evaluate to in Java?', o: ['2.25', '2', '2.0', '3'], a: '2' },
   { q: 'Which loop is guaranteed to run at least once?', o: ['for', 'while', 'do-while', 'for-each'], a: 'do-while' },
-  { q: 'What is the last valid index of int[] a = new int[6]?', o: ['6', '5', '4', '0'], a: '5' }
+  { q: 'What is the last valid index of int[] a = new int[6]?', o: ['6', '5', '4', '0'], a: '5' },
+  { q: 'Why is main() declared static in Java?', o: ['To return a value', 'So JVM can call it without creating an object', 'To hide it from other classes', 'To accept Scanner input'], a: 'So JVM can call it without creating an object' },
+  { q: 'Which Scanner method reads an entire line of text including spaces?', o: ['next()', 'nextWord()', 'nextLine()', 'readLine()'], a: 'nextLine()' },
+  { q: 'Which type of variable has NO default value and must be initialized before use?', o: ['Instance variable', 'Static variable', 'Local variable', 'Class constant'], a: 'Local variable' }
 ];
 
 const SEC_02 = [
@@ -427,12 +592,21 @@ const SEC_02 = [
     notes: 'Use the blueprint vs house analogy; show how two references can point to the same object.',
     slides: [
       {
+        k: 'OOPs · Blueprint', lv: 'b', t: 'What Is a Class vs an Object?',
+        b: `<p class="big">Think of a <b>Class</b> as an architect's house blueprint, and an <b>Object</b> as an actual house built from it.</p>
+        <ul>
+          <li><b>Class:</b> A logical template defining <b>state</b> (fields/variables) and <b>behavior</b> (methods). Takes <b>0 memory</b> until objects are created.</li>
+          <li><b>Object:</b> A real instance created in <b>Heap</b> memory using <code>new</code>. You can create many independent objects from one class.</li>
+          <li><b>Reference variable:</b> Stored on the <b>Stack</b> (e.g. <code>s1</code>) and holds the memory address of the Heap object.</li>
+        </ul>`
+      },
+      {
         k: 'OOPs · Animated', lv: 'r', t: 'Stack References & Heap Objects',
         b: `<div class="anim" data-anim="oopObjects"></div>`
       },
       {
-        k: 'Syntax', lv: 'b', t: 'Defining a Class & Creating Objects',
-        b: `${cb(`class Student {\n    String name;\n    int roll;\n}\nStudent s1 = new Student();\ns1.name = "Asha"; s1.roll = 101;`)}`
+        k: 'Syntax & Aliasing', lv: 'a', t: 'Defining a Class, Creating Objects & Reference Copying',
+        b: `${cb(`class Student {\n    String name; // instance field\n    int roll;\n    void display() { System.out.println(roll + " - " + name); }\n}\nStudent s1 = new Student(); // creates object on Heap\nStudent s2 = s1;            // copies reference (both point to same object!)`)}`
       }
     ],
     examples: [
@@ -489,18 +663,27 @@ public class Main {
     notes: 'Show how parameters are passed by value in Java.',
     slides: [
       {
+        k: 'Methods', lv: 'b', t: 'Method Anatomy, Signature & Pass-by-Value',
+        b: `<p>A <b>method</b> is a reusable block of code inside a class: <code>returnType methodName(param1, param2)</code>.</p>
+        <ul>
+          <li><b>Method Signature:</b> Method name + parameter list (used by Java for overloading).</li>
+          <li><b>Pass-by-Value:</b> Java always passes a <i>copy</i> of primitive arguments — changing the parameter inside the method does not change the caller's variable.</li>
+        </ul>`
+      },
+      {
         k: 'Methods · Animated', lv: 'r', t: 'Calling a Method & Returning a Value',
         b: `<div class="anim" data-anim="methodCall"></div>`
       },
       {
-        k: 'Visibility', lv: 'a', t: 'Access Modifiers in Java',
+        k: 'Visibility', lv: 'a', t: 'Access Modifiers in Java (4 Levels)',
         b: `<table class="t">
-          <tr><th>Modifier</th><th>Class</th><th>Package</th><th>Subclass</th><th>World</th></tr>
+          <tr><th>Modifier</th><th>Same Class</th><th>Same Package</th><th>Subclass</th><th>World</th></tr>
           <tr><td><code>private</code></td><td>✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
-          <tr><td><i>default</i></td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
+          <tr><td><i>default</i> (no keyword)</td><td>✓</td><td>✓</td><td>✗</td><td>✗</td></tr>
           <tr><td><code>protected</code></td><td>✓</td><td>✓</td><td>✓</td><td>✗</td></tr>
           <tr><td><code>public</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-        </table>`
+        </table>
+        <div class="note d"><b>Rule of thumb:</b> Keep fields <code>private</code> and expose safe <code>public</code> methods.</div>`
       }
     ],
     examples: [
@@ -549,12 +732,21 @@ public class Main {
     notes: 'Contrast encapsulation (data hiding) with abstraction (hiding implementation complexity).',
     slides: [
       {
-        k: 'OOPs · Pillars', lv: 'b', t: 'Encapsulation & Abstraction',
+        k: 'OOPs · Pillars', lv: 'b', t: 'Encapsulation (Data Hiding) vs Abstraction',
+        b: `<div class="cols"><div><ul>
+          <li><b>Encapsulation ("Protect Data"):</b> Wrap <code>private</code> fields and <code>public</code> getters/setters inside one class, validating inputs (like rejecting negative bank deposits).</li>
+        </ul></div><div><ul>
+          <li><b>Abstraction ("Hide Complexity"):</b> Show only <i>what</i> an object does (e.g., pressing a car brake) while hiding <i>how</i> it works internally.</li>
+        </ul></div></div>
+        ${cb(`class BankAccount {\n    private double balance; // hidden from outside\n    public void deposit(double amt) { if (amt > 0) balance += amt; }\n    public double getBalance() { return balance; }\n}`)}`
+      },
+      {
+        k: 'Benefits', lv: 'a', t: 'Why Encapsulation Matters in Real Apps',
         b: `<ul>
-          <li><b>Encapsulation:</b> Bundling <code>private</code> fields with <code>public</code> getters/setters so invalid state is prevented.</li>
-          <li><b>Abstraction:</b> Showing <i>what</i> an object does while hiding <i>how</i> it does it.</li>
-        </ul>
-        ${cb(`class BankAccount {\n    private double balance;\n    public void deposit(double amt) { if (amt > 0) balance += amt; }\n    public double getBalance() { return balance; }\n}`)}`
+          <li><b>Validation:</b> Prevents invalid states (e.g. negative age or negative balance).</li>
+          <li><b>Read-only / Write-only control:</b> Provide only a getter for read-only fields.</li>
+          <li><b>Flexibility:</b> Internal field names or formulas can change without breaking callers.</li>
+        </ul>`
       }
     ],
     examples: [
@@ -612,9 +804,14 @@ public class Main {
     notes: 'Remind students that a constructor has no return type (not even void) and matches the class name.',
     slides: [
       {
-        k: 'Initialization', lv: 'b', t: 'Constructors & Overloading',
-        b: `<p class="big">A <b>constructor</b> runs automatically when <code>new</code> creates an object.</p>
-        ${cb(`class Book {\n    String title;\n    int pages;\n    Book(String t) { title = t; pages = 100; }\n    Book(String t, int p) { title = t; pages = p; }\n}`)}`
+        k: 'Initialization', lv: 'b', t: 'Constructors: Rules & Types',
+        b: `<p class="big">A <b>constructor</b> is a special block that initializes a new object automatically when <code>new</code> is called.</p>
+        <ul>
+          <li><b>3 Rules:</b> Same name as the class · <b>No return type</b> (not even <code>void</code>) · Runs once per <code>new</code>.</li>
+          <li><b>Default Constructor:</b> Provided by Java automatically if you write no constructors.</li>
+          <li><b>Parameterized &amp; Overloaded:</b> Multiple constructors with different parameter lists.</li>
+        </ul>
+        ${cb(`class Book {\n    String title; int pages;\n    Book(String t) { title = t; pages = 100; }\n    Book(String t, int p) { title = t; pages = p; }\n}`)}`
       }
     ],
     examples: [
@@ -674,12 +871,19 @@ public class Main {
         b: `<div class="anim" data-anim="ctorStatic"></div>`
       },
       {
-        k: 'Rules', lv: 'a', t: 'Key Rules for this & static',
-        b: `<ul>
-          <li><code>this.field = field;</code> resolves parameter shadowing.</li>
-          <li><code>static</code> fields/methods belong to the class and can be accessed as <code>ClassName.member</code>.</li>
-          <li><code>static</code> methods cannot use <code>this</code>.</li>
-        </ul>`
+        k: 'Rules', lv: 'a', t: 'Deep Dive: this vs static',
+        b: `<div class="cols"><div>${lab('this (Current Object)')}
+        <ul>
+          <li><code>this.name = name;</code> resolves parameter shadowing.</li>
+          <li><code>this(args)</code> calls another constructor in the same class (constructor chaining).</li>
+          <li><code>return this;</code> enables fluent method chaining.</li>
+        </ul></div>
+        <div>${lab('static (Belongs to Class)')}
+        <ul>
+          <li>Allocated once in Class Area — shared by all objects.</li>
+          <li>Accessed via <code>ClassName.member</code> (e.g. <code>Math.sqrt(16)</code>).</li>
+          <li><code>static</code> methods <b>cannot</b> use <code>this</code> or instance fields directly.</li>
+        </ul></div></div>`
       }
     ],
     examples: [
@@ -743,12 +947,14 @@ public class Main {
         b: `<div class="anim" data-anim="gcSweep"></div>`
       },
       {
-        k: 'Eligibility', lv: 'b', t: 'When Is an Object Eligible for GC?',
-        b: `<ul>
-          <li>Reference set to <code>null</code> (<code>obj = null;</code>).</li>
-          <li>Reference reassigned (<code>obj1 = obj2;</code>).</li>
-          <li>Local object goes out of scope when a method returns.</li>
-        </ul>`
+        k: 'Eligibility', lv: 'b', t: 'How Garbage Collection Works in Java',
+        b: `<p>Unlike C/C++ (<code>free()</code>), Java's <b>Garbage Collector (GC)</b> runs automatically in the background to reclaim unused Heap memory and prevent memory leaks.</p>
+        <ul>
+          <li><b>1. Nullifying:</b> <code>s1 = null;</code></li>
+          <li><b>2. Reassigning:</b> <code>s1 = s2;</code> (the old object of <code>s1</code> becomes unreachable)</li>
+          <li><b>3. Anonymous / Out of scope:</b> <code>new Student();</code> or objects created inside a finished method.</li>
+        </ul>
+        <div class="note d"><code>System.gc();</code> only <i>requests</i> the JVM to run GC; the JVM decides the exact timing.</div>`
       }
     ],
     examples: [
@@ -803,11 +1009,14 @@ public class Main {
     notes: 'Show how static nested classes are instantiated without an outer object: new Outer.Inner().',
     slides: [
       {
-        k: 'Nested Classes', lv: 'a', t: 'Static Nested vs Inner Classes',
-        b: `<div class="cols"><div>${lab('Static Nested Class')}
-        ${cb(`class Outer {\n    static class Node {\n        int data = 10;\n    }\n}\nOuter.Node n = new Outer.Node();`)}</div>
-        <div>${lab('Inner Class')}
-        ${cb(`class Outer {\n    private int x = 5;\n    class Inner { int get() { return x; } }\n}`)}</div></div>`
+        k: 'Nested Classes', lv: 'a', t: 'Static Nested vs Non-Static Inner Classes',
+        b: `<p>Java lets you define a class inside another class to logically group helper classes (like <code>Node</code> inside a <code>LinkedList</code>).</p>
+        <div class="cols"><div>${lab('Static Nested Class')}
+        <p>Does <b>not</b> need an outer object; can only access outer <code>static</code> members.</p>
+        ${cb(`class Outer {\n    static class Node { int data = 10; }\n}\nOuter.Node n = new Outer.Node();`)}</div>
+        <div>${lab('Inner Class (Non-static)')}
+        <p>Tied to an outer instance; can access even <code>private</code> outer fields.</p>
+        ${cb(`class Outer {\n    private int x = 5;\n    class Inner { int get() { return x; } }\n}\nOuter.Inner in = new Outer().new Inner();`)}</div></div>`
       }
     ],
     examples: [
@@ -867,13 +1076,26 @@ const SEC_03 = [
     notes: 'Emphasise why s.concat("x") without reassignment leaves s unchanged.',
     slides: [
       {
+        k: 'Easy Definition', lv: 'b', t: 'Mutable vs Immutable (Simple Real-Life Idea)',
+        b: `<div class="cols">
+          <div>${lab('Immutable = Printed Book (Cannot Change)')}
+          <p>Once written, you <b>cannot edit</b> the existing text. To change it, Java must create a <b>brand-new object</b> in memory.</p>
+          <p><b>Example:</b> <code>String</code> — <code>s.concat(" 21")</code> creates a new String; the old <code>s</code> stays untouched!</p></div>
+          <div>${lab('Mutable = Whiteboard (Edit In-Place)')}
+          <p>You can erase, append, or modify the text on the <b>exact same object</b> without creating a new one.</p>
+          <p><b>Example:</b> <code>StringBuilder</code> &amp; <code>StringBuffer</code> — fast when editing text in loops!</p></div>
+        </div>
+        <div class="note d"><b>Why is String immutable?</b> 1) Safe sharing in the <b>String Constant Pool</b>, 2) Security (passwords/URLs cannot be altered), 3) Automatically thread-safe.</div>`
+      },
+      {
         k: 'Immutability · Animated', lv: 'r', t: 'String (Immutable) vs StringBuilder (Mutable)',
         b: `<div class="anim" data-anim="stringPool"></div>`
       },
       {
-        k: 'Comparison', lv: 'a', t: '== vs .equals()',
-        b: `<p><code>==</code> compares <b>memory references</b>, while <code>.equals()</code> compares <b>character contents</b>.</p>
-        ${cb(`String a = new String("Java");\nString b = new String("Java");\nSystem.out.println(a == b);       // false\nSystem.out.println(a.equals(b));  // true`)}`
+        k: 'String Pool & Comparison', lv: 'a', t: 'String Pool, new String() & == vs .equals()',
+        b: `<p><code>String a = "Java";</code> reuses the literal in the <b>String Constant Pool</b>, whereas <code>new String("Java")</code> forces a separate object on the Heap.</p>
+        <p><code>==</code> compares <b>memory addresses</b>; <code>.equals()</code> compares <b>actual characters</b>.</p>
+        ${cb(`String a = new String("Java");\nString b = new String("Java");\nSystem.out.println(a == b);       // false (different objects)\nSystem.out.println(a.equals(b));  // true  (same text)`)}`
       }
     ],
     examples: [
@@ -926,14 +1148,16 @@ const SEC_03 = [
         b: `<div class="anim" data-anim="stringMethods"></div>`
       },
       {
-        k: 'Reference', lv: 'b', t: 'Essential String Methods',
+        k: 'Reference', lv: 'b', t: 'Essential String Methods (0-Based Indexing)',
         b: `<table class="t">
-          <tr><th>Method</th><th>Example</th><th>Result</th></tr>
-          <tr><td><code>length()</code></td><td><code>"Java".length()</code></td><td><code>4</code></td></tr>
-          <tr><td><code>charAt(i)</code></td><td><code>"Java".charAt(1)</code></td><td><code>'a'</code></td></tr>
-          <tr><td><code>substring(a, b)</code></td><td><code>"Java".substring(1, 3)</code></td><td><code>"av"</code></td></tr>
-          <tr><td><code>contains(s)</code></td><td><code>"Java".contains("av")</code></td><td><code>true</code></td></tr>
-          <tr><td><code>replace(a, b)</code></td><td><code>"Java".replace("a","o")</code></td><td><code>"Jovo"</code></td></tr>
+          <tr><th>Method</th><th>What it does</th><th>Example</th></tr>
+          <tr><td><code>length()</code></td><td>Total characters</td><td><code>"Java".length() → 4</code></td></tr>
+          <tr><td><code>charAt(i)</code></td><td>Character at index <code>i</code></td><td><code>"Java".charAt(1) → 'a'</code></td></tr>
+          <tr><td><code>substring(a, b)</code></td><td>Slice from <code>a</code> to <code>b-1</code></td><td><code>"Java".substring(1, 3) → "av"</code></td></tr>
+          <tr><td><code>trim()</code></td><td>Removes leading/trailing spaces</td><td><code>" hi ".trim() → "hi"</code></td></tr>
+          <tr><td><code>contains(s)</code></td><td>Checks if substring exists</td><td><code>"Java".contains("av") → true</code></td></tr>
+          <tr><td><code>replace(a, b)</code></td><td>Replaces all <code>a</code> with <code>b</code></td><td><code>"Java".replace("a","o") → "Jovo"</code></td></tr>
+          <tr><td><code>split(sep)</code></td><td>Splits into <code>String[]</code></td><td><code>"a,b".split(",") → ["a","b"]</code></td></tr>
         </table>`
       }
     ],
@@ -982,9 +1206,15 @@ const SEC_03 = [
     notes: 'Best choice for building strings inside loops in single-threaded code.',
     slides: [
       {
-        k: 'Mutable Strings', lv: 'b', t: 'Why Use StringBuilder?',
-        b: `<p class="big"><code>StringBuilder</code> modifies its internal character buffer <b>in-place</b>, avoiding temporary String objects.</p>
-        ${cb(`StringBuilder sb = new StringBuilder("Java");\nsb.append(" 21");\nsb.insert(4, "-");\nsb.reverse();\nSystem.out.println(sb.toString());`)}`
+        k: 'Mutable Strings', lv: 'b', t: 'Why Use StringBuilder? (In-Place Editing)',
+        b: `<p class="big">Unlike <code>String</code> (immutable), <code>StringBuilder</code> is <b>mutable</b> — it edits the same character buffer in-place without creating garbage objects.</p>
+        <ul>
+          <li><code>append(x)</code> — adds text at the end</li>
+          <li><code>insert(i, x)</code> — inserts text at index <code>i</code></li>
+          <li><code>delete(a, b)</code> / <code>replace(a, b, x)</code> — removes or swaps a range</li>
+          <li><code>reverse()</code> — reverses characters in-place</li>
+        </ul>
+        ${cb(`StringBuilder sb = new StringBuilder("Java");\nsb.append(" 21"); sb.insert(4, "-"); sb.reverse();\nSystem.out.println(sb.toString());`)}`
       }
     ],
     examples: [
@@ -1034,11 +1264,12 @@ const SEC_03 = [
       {
         k: 'Comparison', lv: 'a', t: 'String vs StringBuilder vs StringBuffer',
         b: `<table class="t">
-          <tr><th>Class</th><th>Mutable?</th><th>Thread-Safe?</th><th>Performance</th></tr>
-          <tr><td><code>String</code></td><td>No</td><td>Yes (immutable)</td><td>Fast for constants</td></tr>
-          <tr><td><code>StringBuilder</code></td><td>Yes</td><td>No</td><td>Fastest for loops</td></tr>
-          <tr><td><code>StringBuffer</code></td><td>Yes</td><td>Yes (synchronized)</td><td>Safe for shared threads</td></tr>
-        </table>`
+          <tr><th>Class</th><th>Mutable?</th><th>Thread-Safe?</th><th>Best When</th></tr>
+          <tr><td><code>String</code></td><td>No (Immutable)</td><td>Yes</td><td>Text rarely changes (keys, names, constants)</td></tr>
+          <tr><td><code>StringBuilder</code></td><td>Yes (Mutable)</td><td>No (Fastest)</td><td>Single-threaded loops &amp; heavy string building</td></tr>
+          <tr><td><code>StringBuffer</code></td><td>Yes (Mutable)</td><td>Yes (Synchronized)</td><td>Multiple threads safely modifying shared text</td></tr>
+        </table>
+        <div class="note d"><b>Easy memory trick:</b> <code>String</code> = fixed text · <code>StringBuilder</code> = fast single-thread whiteboard · <code>StringBuffer</code> = thread-safe whiteboard with a lock!</div>`
       }
     ],
     examples: [

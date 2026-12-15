@@ -839,6 +839,10 @@
       if (['Exception', 'RuntimeException', 'ArithmeticException', 'IllegalArgumentException'].includes(clsName)) {
         return { t: 'obj', cls: clsName, id: objCounter++, fields: { message: mkVal('str', args.length ? toStr(args[0]) : '') } };
       }
+      if (clsName === 'Scanner') {
+        const raw = (args[0] && args[0].t === 'str') ? args[0].v : '20\nAsha\n';
+        return { t: 'obj', cls: 'Scanner', id: objCounter++, fields: { buf: raw, pos: 0 } };
+      }
       if (clsName === 'Thread') {
         const target = args.length && args[0].t === 'obj' ? args[0] : null;
         const name = args.length && args[0].t === 'str' ? args[0].v : `Thread-${objCounter}`;
@@ -907,8 +911,10 @@
       }
       if (obj && obj.__staticCls === 'System') {
         if (name === 'gc') return mkVal('void', undefined);
+        if (name === 'currentTimeMillis') return mkVal('int', Date.now());
+        if (name === 'exit') throw new ReturnSignal(mkVal('void', undefined));
       }
-      if (obj && obj.__staticCls === 'System.out') {
+      if (obj && (obj.__staticCls === 'System.out' || obj.__staticCls === 'System.err')) {
         if (name === 'println') { out += (args.length ? toStr(args[0]) : '') + '\n'; return mkVal('void', undefined); }
         if (name === 'print') { out += (args.length ? toStr(args[0]) : ''); return mkVal('void', undefined); }
         if (name === 'printf') {
@@ -1016,6 +1022,24 @@
         if (obj.cls === 'Statement') {
           if (name === 'executeQuery') return { t: 'obj', cls: 'ResultSet', id: objCounter++, fields: { idx: -1, rows: jdbcRows } };
           if (name === 'executeUpdate') return mkVal('int', 1);
+          if (name === 'close') return mkVal('void', undefined);
+        }
+        if (obj.cls === 'Scanner') {
+          const skipWs = () => { while (obj.fields.pos < obj.fields.buf.length && /\s/.test(obj.fields.buf[obj.fields.pos])) obj.fields.pos++; };
+          const readTok = () => { skipWs(); let s = ''; while (obj.fields.pos < obj.fields.buf.length && !/\s/.test(obj.fields.buf[obj.fields.pos])) s += obj.fields.buf[obj.fields.pos++]; return s; };
+          if (name === 'nextInt') return mkVal('int', parseInt(readTok() || '0', 10));
+          if (name === 'nextDouble') return mkVal('double', parseFloat(readTok() || '0'));
+          if (name === 'nextBoolean') return mkVal('bool', readTok() === 'true');
+          if (name === 'next') return mkVal('str', readTok());
+          if (name === 'nextLine') {
+            let line = '';
+            while (obj.fields.pos < obj.fields.buf.length && obj.fields.buf[obj.fields.pos] !== '\n') {
+              if (obj.fields.buf[obj.fields.pos] !== '\r') line += obj.fields.buf[obj.fields.pos];
+              obj.fields.pos++;
+            }
+            if (obj.fields.pos < obj.fields.buf.length && obj.fields.buf[obj.fields.pos] === '\n') obj.fields.pos++;
+            return mkVal('str', line);
+          }
           if (name === 'close') return mkVal('void', undefined);
         }
         if (obj.cls === 'ResultSet') {
@@ -1148,6 +1172,8 @@
         case 'Member': {
           const obj = evalExpr(node.obj, envStack);
           if (obj && obj.__staticCls === 'System' && node.name === 'out') return { __staticCls: 'System.out' };
+          if (obj && obj.__staticCls === 'System' && node.name === 'err') return { __staticCls: 'System.err' };
+          if (obj && obj.__staticCls === 'System' && node.name === 'in') return { __staticCls: 'System.in' };
           if (obj && obj.__staticCls === 'Math' && node.name === 'PI') return mkVal('double', Math.PI);
           if (obj && obj.__staticCls === 'Math' && node.name === 'E') return mkVal('double', Math.E);
           if (obj && obj.__staticCls && staticFields[obj.__staticCls] && Object.prototype.hasOwnProperty.call(staticFields[obj.__staticCls], node.name)) {
