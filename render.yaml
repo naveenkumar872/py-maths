@@ -4,20 +4,14 @@ services:
     runtime: static
     staticPublishPath: .
     routes:
-      - type: redirect
+      - type: rewrite
         source: /linux
-        destination: /linux/
-      - type: redirect
+        destination: /linux/index.html
+      - type: rewrite
         source: /java
-        destination: /java/
+        destination: /java/index.html
     headers:
       - path: /vendor/*
-        name: Cache-Control
-        value: public, max-age=604800
-      - path: /linux/vendor/*
-        name: Cache-Control
-        value: public, max-age=604800
-      - path: /java/vendor/*
         name: Cache-Control
         value: public, max-age=604800
       - path: /sw.js
