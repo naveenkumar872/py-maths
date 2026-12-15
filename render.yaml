@@ -3,13 +3,44 @@ services:
     name: day3-maths-lab
     runtime: static
     staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /linux
+        destination: /linux/index.html
+      - type: rewrite
+        source: /linux/*
+        destination: /linux/index.html
+      - type: rewrite
+        source: /java
+        destination: /java/index.html
+      - type: rewrite
+        source: /java/*
+        destination: /java/index.html
     headers:
       - path: /vendor/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /linux/vendor/*
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /java/vendor/*
         name: Cache-Control
         value: public, max-age=604800
       - path: /sw.js
         name: Cache-Control
         value: no-cache
+      - path: /linux/sw.js
+        name: Cache-Control
+        value: no-cache
+      - path: /java/sw.js
+        name: Cache-Control
+        value: no-cache
       - path: /index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /linux/index.html
+        name: Cache-Control
+        value: no-cache
+      - path: /java/index.html
         name: Cache-Control
         value: no-cache
