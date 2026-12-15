@@ -191,6 +191,24 @@ public class Example {
     notes: 'Explain fixed primitive sizes in Java (e.g., int is always 4 bytes on every OS).',
     slides: [
       {
+        k: 'Overview & Differences', lv: 'b', t: 'Primitive vs Non-Primitive Data Types',
+        b: `<div class="cols">
+          <div>${lab('Primitive Data Types')}
+          <p><b>Definition:</b> Built-in, basic data types predefined by Java that store a <b>single simple value directly</b> in memory with a fixed size.</p>
+          <p><b>Examples:</b> <code>byte</code>, <code>short</code>, <code>int</code>, <code>long</code>, <code>float</code>, <code>double</code>, <code>char</code>, <code>boolean</code>.</p></div>
+          <div>${lab('Non-Primitive (Reference) Data Types')}
+          <p><b>Definition:</b> User-defined or library types (except <code>String</code>) that store a <b>memory address (reference)</b> pointing to an object on the Heap.</p>
+          <p><b>Examples:</b> <code>String</code>, <code>Arrays</code>, <code>Classes</code>, <code>Objects</code>, <code>Interfaces</code>.</p></div>
+        </div>
+        <table class="t">
+          <tr><th>Difference</th><th>Primitive</th><th>Non-Primitive (Reference)</th></tr>
+          <tr><td><b>Origin</b></td><td>Predefined by Java (always lowercase)</td><td>Created by programmer / API (starts with Capital letter)</td></tr>
+          <tr><td><b>Stores</b></td><td>Actual value directly</td><td>Memory address (reference) to an object</td></tr>
+          <tr><td><b>Nullability</b></td><td>Cannot be <code>null</code> (has default like <code>0</code>, <code>false</code>)</td><td>Can be <code>null</code> (default is <code>null</code>)</td></tr>
+          <tr><td><b>Methods</b></td><td>No built-in methods</td><td>Has built-in methods (e.g. <code>str.length()</code>)</td></tr>
+        </table>`
+      },
+      {
         k: 'Primitives', lv: 'b', t: 'The 8 Primitive Data Types',
         b: `<table class="t">
           <tr><th>Type</th><th>Size</th><th>Example</th></tr>
@@ -206,20 +224,13 @@ public class Example {
         b: `<div class="anim" data-anim="dataTypes"></div>`
       },
       {
-        k: 'Reference Types & Variables', lv: 'a', t: 'Non-Primitive Types & Types of Variables',
-        b: `<div class="cols">
-          <div>${lab('Primitive vs Non-Primitive (Reference)')}
-          <ul>
-            <li><b>Primitive:</b> Built-in, fixed size, cannot be <code>null</code>, no methods.</li>
-            <li><b>Non-Primitive:</b> Stores memory address (reference), can be <code>null</code>, has methods (e.g. <code>String</code>, <code>Arrays</code>, <code>Scanner</code>, Interfaces).</li>
-          </ul></div>
-          <div>${lab('3 Types of Variables')}
-          <ul>
-            <li><b>Local:</b> Inside a method/block; <b>no default value</b> (must initialize before use).</li>
-            <li><b>Instance:</b> Inside class, outside methods; per object; default <code>0 / false / null</code>.</li>
-            <li><b>Static (Class):</b> Declared with <code>static</code>; shared by all objects.</li>
-          </ul></div>
-        </div>`
+        k: 'Variables', lv: 'a', t: 'Variables & 3 Types of Variables',
+        b: `<p>A <b>variable</b> is a named container in memory used to store data values (e.g. <code>int age = 25;</code>).</p>
+        <ul>
+          <li><b>Local Variable:</b> Declared inside a method/block; <b>no default value</b> (must initialize before use).</li>
+          <li><b>Instance Variable:</b> Declared inside class, outside methods; one copy per object; default <code>0 / false / null</code>.</li>
+          <li><b>Static (Class) Variable:</b> Declared with <code>static</code>; created once at program start and shared by all objects.</li>
+        </ul>`
       }
     ],
     examples: [
@@ -1076,8 +1087,9 @@ const SEC_03 = [
     notes: 'Emphasise why s.concat("x") without reassignment leaves s unchanged.',
     slides: [
       {
-        k: 'Easy Definition', lv: 'b', t: 'Mutable vs Immutable (Simple Real-Life Idea)',
-        b: `<div class="cols">
+        k: 'Definition & Concept', lv: 'b', t: 'What Is String? & Mutable vs Immutable',
+        b: `<p><b>Definition of <code>String</code>:</b> <code>String</code> (<code>java.lang.String</code>) is a built-in Java class that represents an <b>immutable sequence of characters</b> (text). Once created, its characters cannot be altered.</p>
+        <div class="cols">
           <div>${lab('Immutable = Printed Book (Cannot Change)')}
           <p>Once written, you <b>cannot edit</b> the existing text. To change it, Java must create a <b>brand-new object</b> in memory.</p>
           <p><b>Example:</b> <code>String</code> — <code>s.concat(" 21")</code> creates a new String; the old <code>s</code> stays untouched!</p></div>
@@ -1206,8 +1218,8 @@ const SEC_03 = [
     notes: 'Best choice for building strings inside loops in single-threaded code.',
     slides: [
       {
-        k: 'Mutable Strings', lv: 'b', t: 'Why Use StringBuilder? (In-Place Editing)',
-        b: `<p class="big">Unlike <code>String</code> (immutable), <code>StringBuilder</code> is <b>mutable</b> — it edits the same character buffer in-place without creating garbage objects.</p>
+        k: 'Mutable Strings', lv: 'b', t: 'Definition & Methods of StringBuilder',
+        b: `<p><b>Definition of <code>StringBuilder</code>:</b> <code>StringBuilder</code> (<code>java.lang.StringBuilder</code>) is a <b>mutable, non-synchronized</b> class representing a growable sequence of characters. It modifies its internal buffer <b>in-place</b>, making it fast for single-threaded loops.</p>
         <ul>
           <li><code>append(x)</code> — adds text at the end</li>
           <li><code>insert(i, x)</code> — inserts text at index <code>i</code></li>
@@ -1262,8 +1274,9 @@ const SEC_03 = [
     notes: 'Compare StringBuffer (synchronized, thread-safe) vs StringBuilder (faster, non-synchronized).',
     slides: [
       {
-        k: 'Comparison', lv: 'a', t: 'String vs StringBuilder vs StringBuffer',
-        b: `<table class="t">
+        k: 'Definition & Comparison', lv: 'a', t: 'Definition of StringBuffer & Comparison',
+        b: `<p><b>Definition of <code>StringBuffer</code>:</b> <code>StringBuffer</code> (<code>java.lang.StringBuffer</code>) is a <b>mutable, thread-safe (synchronized)</b> class representing a modifiable sequence of characters, safe when multiple threads edit the same text concurrently.</p>
+        <table class="t">
           <tr><th>Class</th><th>Mutable?</th><th>Thread-Safe?</th><th>Best When</th></tr>
           <tr><td><code>String</code></td><td>No (Immutable)</td><td>Yes</td><td>Text rarely changes (keys, names, constants)</td></tr>
           <tr><td><code>StringBuilder</code></td><td>Yes (Mutable)</td><td>No (Fastest)</td><td>Single-threaded loops &amp; heavy string building</td></tr>
