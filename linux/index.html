@@ -1,0 +1,2771 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linux Internals · Linux OS</title>
+  <link rel="stylesheet" href="../vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="../vendor/codemirror/codemirror.css">
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --panel: #ffffff;
+      --ink: #1d2430;
+      --muted: #667085;
+      --line: #e6e3dc;
+      --soft: #f3f1ec;
+      --acc: #0f766e;
+      --acc-2: #115e59;
+      --acc-bg: #e7f4f1;
+      --acc-ink: #134e4a;
+      --hl: #b45309;
+      --hl-bg: #fdf3e1;
+      --adv: #5b4b9a;
+      --adv-bg: #efecf9;
+      --ok: #15803d;
+      --ok-bg: #e8f5ec;
+      --bad: #b42318;
+      --bad-bg: #fdecea;
+      --code: #fbfaf7;
+      --code-ink: #1f2937;
+      --ran: #e7f4f1;
+      --next: #fdf3e1;
+      --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+      --sans: Inter, "Segoe UI", system-ui, Arial, sans-serif;
+      --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+      --fs: clamp(15px, calc(0.55vw + 8px), 19px);
+      color-scheme: light;
+    }
+
+    body.big {
+      --fs: clamp(18px, calc(0.7vw + 9px), 23px)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: var(--fs);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: .88em;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      padding: 0 5px;
+      border-radius: 4px
+    }
+
+    button {
+      font: inherit;
+      font-size: .86em;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 7px 14px;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+      box-shadow: 0 1px 0 rgba(16, 24, 40, .04)
+    }
+
+    button:hover {
+      border-color: #c9c4b8;
+      background: #fcfbf9
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--acc);
+      outline-offset: 2px
+    }
+
+    button.pri {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #fff
+    }
+
+    button.pri:hover {
+      background: var(--acc-2);
+      border-color: var(--acc-2)
+    }
+
+    button.sel {
+      background: var(--acc-bg);
+      border-color: var(--acc);
+      color: var(--acc-ink)
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      box-shadow: none
+    }
+
+    button.ghost:hover {
+      color: var(--ink);
+      background: var(--soft)
+    }
+
+    button:disabled {
+      opacity: .4;
+      cursor: default
+    }
+
+    /* layout */
+    .app {
+      display: grid;
+      grid-template-columns: 278px minmax(0, 1fr);
+      min-height: 100vh
+    }
+
+    aside {
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 24px 14px
+    }
+
+    .brand {
+      padding: 0 10px 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 12px
+    }
+
+    .brand .d {
+      font-size: .7em;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--acc);
+      font-weight: 600
+    }
+
+    .brand .n {
+      font-family: var(--serif);
+      font-size: 1.22em;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+      margin-top: 4px
+    }
+
+    .brand .s {
+      font-size: .8em;
+      color: var(--muted);
+      margin-top: 4px
+    }
+
+    .grp {
+      font-size: .68em;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      margin: 18px 10px 8px
+    }
+
+    aside a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: .88em;
+      cursor: pointer
+    }
+
+    aside a:hover {
+      background: var(--soft)
+    }
+
+    aside a.on {
+      background: var(--acc-bg);
+      color: var(--acc-ink);
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--acc)
+    }
+
+    aside a.off {
+      color: #98a2b3;
+      cursor: pointer
+    }
+
+    aside a.off:hover {
+      background: var(--soft)
+    }
+
+    aside .star {
+      margin-left: auto;
+      font-size: .75em;
+      color: var(--hl)
+    }
+
+    .ck {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .7em;
+      flex: none;
+      color: var(--muted);
+      background: var(--panel)
+    }
+
+    aside a.on .ck {
+      border-color: var(--acc);
+      color: var(--acc-ink)
+    }
+
+    .ck.done {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #fff !important
+    }
+
+    .side-foot {
+      margin-top: 22px;
+      padding: 14px 10px 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .side-foot button {
+      text-align: left
+    }
+
+    .side-foot .st {
+      font-size: .75em;
+      color: var(--muted)
+    }
+
+    main {
+      padding: 26px clamp(20px, 2.6vw, 52px) 48px;
+      width: 100%;
+      min-width: 0
+    }
+
+    .crumb {
+      font-size: .78em;
+      color: var(--muted);
+      letter-spacing: .02em
+    }
+
+    h1.lt {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 2em;
+      margin: 4px 0 2px;
+      line-height: 1.2
+    }
+
+    .ls {
+      color: var(--muted);
+      margin: 0 0 20px
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 22px;
+      flex-wrap: wrap
+    }
+
+    .tabs button {
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: none;
+      padding: 10px 14px;
+      color: var(--muted);
+      font-size: .9em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: -1px
+    }
+
+    .tabs button:hover {
+      color: var(--ink)
+    }
+
+    .tabs button.on {
+      color: var(--acc-ink);
+      border-bottom-color: var(--acc)
+    }
+
+    .tabs .tn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .72em
+    }
+
+    .tabs .tn.done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff
+    }
+
+    .pane {
+      display: none
+    }
+
+    .pane.on {
+      display: block
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 16px
+    }
+
+    .card h3 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 1.25em;
+      margin: 0 0 6px
+    }
+
+    .intro {
+      color: var(--muted);
+      font-size: .92em;
+      margin: 0 0 14px
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .lv {
+      display: inline-block;
+      font-size: .68em;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 20px;
+      vertical-align: middle
+    }
+
+    .lv.b {
+      background: var(--acc-bg);
+      color: var(--acc-ink)
+    }
+
+    .lv.a {
+      background: var(--adv-bg);
+      color: var(--adv)
+    }
+
+    .lv.r {
+      background: var(--hl-bg);
+      color: var(--hl)
+    }
+
+    /* slides */
+    .deck {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    .slide {
+      min-height: max(480px, calc(100vh - 300px));
+      padding: clamp(28px, 3vw, 52px) clamp(28px, 4vw, 72px) 48px;
+      display: flex;
+      flex-direction: column;
+      position: relative
+    }
+
+    .slide .top {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .slide .kick {
+      font-size: .72em;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--acc);
+      font-weight: 600
+    }
+
+    .slide.adv .kick {
+      color: var(--adv)
+    }
+
+    .slide.adv {
+      box-shadow: inset 4px 0 0 var(--adv)
+    }
+
+    .slide.real {
+      box-shadow: inset 4px 0 0 var(--hl)
+    }
+
+    .slide h2 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 2em;
+      line-height: 1.2;
+      margin: 6px 0 20px
+    }
+
+    .slide .body {
+      flex: 1;
+      font-size: 1.08em;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-bottom: 12px
+    }
+
+    .slide p {
+      margin: 0 0 12px
+    }
+
+    .slide ul {
+      margin: 0 0 12px;
+      padding-left: 22px
+    }
+
+    .slide li {
+      margin: 4px 0
+    }
+
+    .slide .big {
+      font-size: 1.18em;
+      line-height: 1.45
+    }
+
+    .slide .pn {
+      position: absolute;
+      right: 24px;
+      bottom: 14px;
+      font-size: .75em;
+      color: var(--muted)
+    }
+
+    .slide .body>* {
+      animation: rise .45s ease both
+    }
+
+    .slide .body>*:nth-child(2) {
+      animation-delay: .08s
+    }
+
+    .slide .body>*:nth-child(3) {
+      animation-delay: .16s
+    }
+
+    .slide .body>*:nth-child(4) {
+      animation-delay: .24s
+    }
+
+    .slide .body>*:nth-child(5) {
+      animation-delay: .32s
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+
+    .deckbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--soft)
+    }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+      flex-wrap: wrap
+    }
+
+    .dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--line);
+      cursor: pointer
+    }
+
+    .dots span.a {
+      background: #cfc8e8
+    }
+
+    .dots span.r {
+      background: #ecd3a3
+    }
+
+    .dots span.on {
+      background: var(--acc);
+      width: 22px;
+      border-radius: 5px
+    }
+
+    .notes {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--hl);
+      background: var(--hl-bg);
+      font-size: .9em
+    }
+
+    body.teacher .notes {
+      display: block
+    }
+
+    .deck:fullscreen {
+      border: 0;
+      border-radius: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel)
+    }
+
+    .deck:fullscreen .slide {
+      min-height: 0;
+      overflow: auto;
+      flex: 1;
+      padding: 5vh 7vw 4vh;
+      font-size: 1.45vw
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start
+    }
+
+    @media (max-width:1150px) {
+      .cols {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px
+      }
+    }
+
+    .lab {
+      font-size: .72em;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px
+    }
+
+    table.t {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: .9em;
+      margin-bottom: 12px
+    }
+
+    table.t th {
+      text-align: left;
+      font-weight: 600;
+      font-size: .78em;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 2px solid var(--line);
+      padding: 6px 12px
+    }
+
+    table.t td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 12px;
+      vertical-align: top
+    }
+
+    pre.cb {
+      background: var(--code);
+      color: var(--code-ink);
+      font-family: var(--mono);
+      font-size: .86em;
+      line-height: 1.6;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 0 0 12px;
+      white-space: pre;
+      overflow: auto;
+      border: 1px solid var(--line)
+    }
+
+    .note {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: .92em;
+      margin: 10px 0;
+      border-left: 3px solid
+    }
+
+    .note.k {
+      background: var(--ok-bg);
+      border-color: var(--ok)
+    }
+
+    .note.m {
+      background: var(--bad-bg);
+      border-color: var(--bad)
+    }
+
+    .note.d {
+      background: var(--hl-bg);
+      border-color: var(--hl)
+    }
+
+    .note.a {
+      background: var(--adv-bg);
+      border-color: var(--adv)
+    }
+
+    .note b {
+      font-weight: 600
+    }
+
+    /* animation scenes */
+    .anim {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--soft);
+      padding: 12px 16px 14px
+    }
+
+    .ahead {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px
+    }
+
+    .ahead .atitle {
+      font-weight: 600;
+      font-size: .9em
+    }
+
+    .ahead button {
+      margin-left: auto;
+      padding: 4px 12px;
+      font-size: .8em
+    }
+
+    .acode {
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      font-size: .92em;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 12px;
+      min-height: 34px;
+      transition: background .3s
+    }
+
+    .acode.flash {
+      background: var(--hl-bg)
+    }
+
+    .swrap {
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin-top: 6px
+    }
+
+    .slab {
+      font-size: .68em;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 8px
+    }
+
+    .stage {
+      position: relative;
+      margin: 0 4px
+    }
+
+    .abox {
+      position: absolute;
+      left: 0;
+      height: 44px;
+      border: 1.5px solid var(--acc);
+      background: var(--acc-bg);
+      color: var(--acc-ink);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: .85em;
+      transition: transform .55s cubic-bezier(.3, .7, .3, 1), opacity .45s, background .3s, border-color .3s, color .3s
+    }
+
+    .abox .lbl {
+      position: absolute;
+      bottom: calc(100% + 3px);
+      font-family: var(--sans);
+      font-weight: 500;
+      font-size: .7em;
+      color: var(--muted);
+      white-space: nowrap
+    }
+
+    .abox .ix {
+      position: absolute;
+      top: calc(100% + 3px);
+      font-size: .72em;
+      color: var(--muted);
+      font-weight: 400;
+      text-align: center;
+      line-height: 1.3;
+      white-space: nowrap
+    }
+
+    .abox.hl {
+      border-color: var(--hl);
+      background: var(--hl-bg);
+      color: var(--ink)
+    }
+
+    .abox.ok {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: var(--ok)
+    }
+
+    .abox.dim {
+      opacity: .3 !important
+    }
+
+    .abox.pop {
+      animation: pop .5s
+    }
+
+    @keyframes pop {
+      50% {
+        transform: scale(1.15)
+      }
+    }
+
+    .aptr {
+      position: absolute;
+      left: 0;
+      width: 0;
+      transition: transform .55s cubic-bezier(.3, .7, .3, 1), opacity .3s
+    }
+
+    .aptr div {
+      position: absolute;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      white-space: nowrap;
+      font-family: var(--mono);
+      font-size: .82em;
+      color: var(--hl)
+    }
+
+    .aptr div span {
+      font-size: 1.1em;
+      line-height: 1
+    }
+
+    .aptr.bad div {
+      color: var(--bad)
+    }
+
+    .astats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    .astats:empty {
+      display: none
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: .82em;
+      transition: background .3s
+    }
+
+    .stat b {
+      font-family: var(--mono);
+      font-size: 1.15em;
+      margin-left: 6px
+    }
+
+    .stat.flash {
+      background: var(--hl-bg)
+    }
+
+    .acap {
+      margin-top: 10px;
+      font-size: .95em;
+      min-height: 1.6em
+    }
+
+    /* editor & output */
+    .edwrap {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--code)
+    }
+
+    .edhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 12px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--line);
+      font-size: .76em;
+      color: var(--muted);
+      font-family: var(--mono)
+    }
+
+    .edwrap .CodeMirror {
+      height: auto;
+      min-height: 110px;
+      font-family: var(--mono);
+      font-size: .9em;
+      line-height: 1.6;
+      background: var(--code);
+      color: var(--code-ink)
+    }
+
+    .edwrap .CodeMirror-gutters {
+      background: var(--soft);
+      border-right: 1px solid var(--line)
+    }
+
+    .cm-s-default .cm-keyword {
+      color: #7c3aed;
+      font-weight: 600
+    }
+
+    .cm-s-default .cm-type {
+      color: #0f766e;
+      font-weight: 600
+    }
+
+    .cm-s-default .cm-string {
+      color: #b45309
+    }
+
+    .cm-s-default .cm-number {
+      color: #1d4ed8
+    }
+
+    .cm-s-default .cm-comment {
+      color: #6b7280;
+      font-style: italic
+    }
+
+    .kbd {
+      font-size: .76em;
+      color: var(--muted);
+      margin-left: auto
+    }
+
+    textarea.ed {
+      width: 100%;
+      font-family: var(--mono);
+      font-size: .9em;
+      line-height: 1.6;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--code);
+      color: var(--code-ink);
+      resize: vertical;
+      tab-size: 4;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow-x: auto
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px
+    }
+
+    .out {
+      font-family: var(--mono);
+      font-size: .88em;
+      white-space: pre-wrap;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-top: 12px
+    }
+
+    .out:empty {
+      display: none
+    }
+
+    .out .h {
+      display: block;
+      font-family: var(--sans);
+      font-size: .72em;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600
+    }
+
+    .ok {
+      color: var(--ok)
+    }
+
+    .bad {
+      color: var(--bad)
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .task {
+      background: var(--soft);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 12px
+    }
+
+    .err {
+      color: var(--bad);
+      font-size: .85em
+    }
+
+    /* sidebar accordion */
+    aside button.sec {
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr) 16px;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 10px 12px;
+      margin: 4px 0 2px;
+      box-shadow: none;
+      position: relative;
+      cursor: pointer
+    }
+
+    aside button.sec:hover {
+      background: var(--soft)
+    }
+
+    aside button.sec.open {
+      background: var(--soft)
+    }
+
+    aside button.sec.locked {
+      opacity: .72
+    }
+
+    aside .snum {
+      width: 30px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .72em;
+      font-weight: 600;
+      color: var(--muted)
+    }
+
+    aside button.sec.here .snum,
+    aside button.sec.open .snum {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #fff
+    }
+
+    aside button.sec.locked .snum {
+      background: #f1f3f5;
+      color: #98a2b3
+    }
+
+    aside .stx {
+      display: flex;
+      flex-direction: column;
+      min-width: 0
+    }
+
+    aside .sti {
+      font-weight: 600;
+      font-size: .9em;
+      color: var(--ink);
+      line-height: 1.3
+    }
+
+    aside .ssub {
+      font-size: .74em;
+      color: var(--muted);
+      font-weight: 400
+    }
+
+    aside .chev {
+      color: var(--muted);
+      font-size: 1.1em;
+      transition: transform .2s;
+      justify-self: end
+    }
+
+    aside button.sec.open .chev {
+      transform: rotate(90deg)
+    }
+
+    aside .sbar {
+      position: absolute;
+      left: 50px;
+      right: 12px;
+      bottom: 5px;
+      height: 3px;
+      background: var(--line);
+      border-radius: 2px;
+      overflow: hidden
+    }
+
+    aside .sbar i {
+      display: block;
+      height: 3px;
+      background: var(--acc)
+    }
+
+    aside .slist {
+      margin: 2px 0 8px 14px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line)
+    }
+
+    aside .slist[hidden] {
+      display: none
+    }
+
+    aside a.sumlink {
+      margin-top: 10px;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      padding-top: 14px
+    }
+
+    aside a.sumlink.on {
+      border-radius: 7px
+    }
+
+    /* cover page */
+    aside a.brand {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 0 10px 18px;
+      border-radius: 0
+    }
+
+    aside a.brand:hover {
+      background: none
+    }
+
+    aside a.brand:hover .n {
+      color: var(--acc-ink)
+    }
+
+    aside .slogo {
+      display: block;
+      width: 100%;
+      max-width: 236px;
+      height: auto;
+      margin: 0 auto 14px
+    }
+
+    .cover {
+      min-height: calc(100vh - 88px);
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .hero {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 12px 32px rgba(16, 24, 40, .06);
+      text-align: center
+    }
+
+    .hero .band {
+      background: #fff;
+      padding: 24px 24px 20px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .hero .logo {
+      display: block;
+      width: 360px;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto
+    }
+
+    .hero .body {
+      padding: 28px 36px 34px;
+      border-top: 4px solid var(--acc)
+    }
+
+    .hero .prog {
+      font-size: .74em;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--acc);
+      font-weight: 600;
+      margin: 0
+    }
+
+    .hero .prog2 {
+      font-size: .95em;
+      color: var(--muted);
+      margin: 6px 0 18px
+    }
+
+    .hero .daytag {
+      display: inline-block;
+      background: var(--acc);
+      color: #fff;
+      font-weight: 600;
+      font-size: .8em;
+      letter-spacing: .1em;
+      padding: 5px 16px;
+      border-radius: 20px;
+      margin-bottom: 14px
+    }
+
+    .hero h1 {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 2.7em;
+      line-height: 1.15;
+      margin: 0 0 10px
+    }
+
+    .hero .lead {
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 1.02em;
+      max-width: 640px
+    }
+
+    .hero .rp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 24px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      text-align: left
+    }
+
+    .hero .av {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--acc-bg);
+      color: var(--acc-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-family: var(--serif);
+      font-size: 1.1em;
+      flex: none
+    }
+
+    .hero .rp b {
+      display: block;
+      font-size: 1.08em
+    }
+
+    .hero .rp span {
+      font-size: .86em;
+      color: var(--muted)
+    }
+
+    .hero .go {
+      margin-top: 22px;
+      padding: 11px 26px;
+      font-size: .95em
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin: 22px auto 0;
+      max-width: 900px;
+      text-align: left
+    }
+
+    .meta-box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 14px
+    }
+
+    .meta-box small {
+      display: block;
+      font-size: .7em;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .meta-box b {
+      font-size: .95em;
+      color: var(--ink)
+    }
+
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+      text-align: left
+    }
+
+    .ucard {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      background: var(--panel);
+      cursor: pointer;
+      transition: border-color .15s, transform .15s
+    }
+
+    .ucard:hover {
+      border-color: var(--acc);
+      transform: translateY(-2px)
+    }
+
+    .ucard.locked {
+      background: var(--soft);
+      opacity: .82
+    }
+
+    .ucard.locked:hover {
+      border-color: #c9c4b8
+    }
+
+    .ucard .utop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: .75em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--acc);
+      margin-bottom: 6px
+    }
+
+    .ucard.locked .utop {
+      color: var(--muted)
+    }
+
+    .ucard h4 {
+      font-family: var(--serif);
+      margin: 0 0 6px;
+      font-size: 1.1em
+    }
+
+    .ucard p {
+      margin: 0;
+      font-size: .84em;
+      color: var(--muted)
+    }
+
+    /* numbered item selector */
+    .qnav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 16px
+    }
+
+    .qnav button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px 8px 8px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      font-weight: 500;
+      box-shadow: none
+    }
+
+    .qnav button:hover {
+      border-color: var(--acc);
+      background: var(--panel)
+    }
+
+    .qnav .qn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .85em;
+      font-weight: 600;
+      color: var(--muted)
+    }
+
+    .qnav .qt {
+      font-size: .95em;
+      color: var(--ink)
+    }
+
+    .qnav button.on {
+      background: var(--acc-bg);
+      border-color: var(--acc)
+    }
+
+    .qnav button.on .qn {
+      background: var(--acc);
+      border-color: var(--acc);
+      color: #fff
+    }
+
+    .qnav button.on .qt {
+      color: var(--acc-ink)
+    }
+
+    .qnav button.done .qn {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+      font-size: 0
+    }
+
+    .qnav button.done .qn:after {
+      content: "✓";
+      font-size: 13px
+    }
+
+    .qitem[hidden] {
+      display: none
+    }
+
+    h3.qh {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: 1.2em;
+      margin: 4px 0 12px
+    }
+
+    /* tracer */
+    .trace {
+      margin-top: 12px
+    }
+
+    .tbox {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--panel)
+    }
+
+    .tbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      background: var(--soft);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .tbar button {
+      padding: 5px 11px
+    }
+
+    .tbar input[type=range] {
+      flex: 1;
+      min-width: 120px;
+      accent-color: var(--acc)
+    }
+
+    .tstep {
+      font-size: .82em;
+      color: var(--muted);
+      min-width: 86px;
+      text-align: right
+    }
+
+    .tgrid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr)
+    }
+
+    .tcode {
+      font-family: var(--mono);
+      font-size: .86em;
+      padding: 10px 0;
+      border-right: 1px solid var(--line);
+      overflow: auto
+    }
+
+    .tl {
+      display: flex;
+      white-space: pre;
+      padding: 2px 12px 2px 0;
+      border-left: 3px solid transparent
+    }
+
+    .tl .ln {
+      width: 36px;
+      text-align: right;
+      padding-right: 12px;
+      color: var(--muted);
+      flex: none;
+      user-select: none
+    }
+
+    .tl.ran {
+      background: var(--ran);
+      border-left-color: var(--acc)
+    }
+
+    .tl.nxt {
+      background: var(--next);
+      border-left-color: var(--hl)
+    }
+
+    .tright {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0
+    }
+
+    .tlab {
+      font-size: .7em;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 6px
+    }
+
+    .var {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      margin-bottom: 4px
+    }
+
+    .var.chg {
+      border-color: var(--hl);
+      background: var(--hl-bg)
+    }
+
+    .var .nm {
+      font-family: var(--mono);
+      font-weight: 600;
+      min-width: 64px;
+      padding-top: 6px
+    }
+
+    .var .sv {
+      display: inline-block;
+      font-family: var(--mono);
+      padding: 5px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      word-break: break-all
+    }
+
+    .boxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px
+    }
+
+    .bx {
+      display: flex;
+      flex-direction: column;
+      align-items: center
+    }
+
+    .bx .v {
+      min-width: 38px;
+      height: 32px;
+      padding: 0 8px;
+      border: 1.5px solid var(--acc);
+      background: var(--acc-bg);
+      color: var(--acc-ink);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: .86em
+    }
+
+    .bx .i {
+      font-size: .72em;
+      color: var(--muted);
+      font-family: var(--mono);
+      line-height: 1.35
+    }
+
+    .tout {
+      font-family: var(--mono);
+      font-size: .86em;
+      white-space: pre-wrap;
+      background: var(--code);
+      border-radius: 6px;
+      padding: 8px 10px;
+      min-height: 32px
+    }
+
+    .tleg {
+      font-size: .76em;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap
+    }
+
+    .sw {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      vertical-align: -1px;
+      margin-right: 5px
+    }
+
+    .opts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px
+    }
+
+    .opts button {
+      font-family: var(--mono);
+      min-width: 110px;
+      padding: 9px 16px;
+      white-space: pre
+    }
+
+    .qz {
+      border-bottom: 1px solid var(--line);
+      padding: 14px 0
+    }
+
+    .qz:last-of-type {
+      border-bottom: 0
+    }
+
+    .lock-box {
+      text-align: center;
+      padding: 36px 24px
+    }
+
+    .lock-ico {
+      font-size: 2.6em;
+      margin-bottom: 10px
+    }
+
+    /* phone and tablet menu */
+    .mbar,
+    .scrim {
+      display: none
+    }
+
+    @media (max-width:900px) {
+      .app {
+        grid-template-columns: 1fr
+      }
+
+      .mbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 14px;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, .05)
+      }
+
+      .mbar button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font: inherit;
+        font-size: .9em;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 12px;
+        cursor: pointer
+      }
+
+      .mbar .ic {
+        display: inline-block;
+        width: 16px;
+        height: 2px;
+        background: currentColor;
+        position: relative
+      }
+
+      .mbar .ic::before,
+      .mbar .ic::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: 16px;
+        height: 2px;
+        background: currentColor
+      }
+
+      .mbar .ic::before {
+        top: -5px
+      }
+
+      .mbar .ic::after {
+        top: 5px
+      }
+
+      aside {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 60;
+        width: min(86vw, 320px);
+        height: 100%;
+        transform: translateX(-105%);
+        transition: transform .25s ease;
+        box-shadow: 0 0 30px rgba(0, 0, 0, .2)
+      }
+
+      body.menu aside {
+        transform: none
+      }
+
+      .scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        background: rgba(15, 23, 30, .4)
+      }
+
+      body.menu .scrim {
+        display: block
+      }
+
+      body.menu {
+        overflow: hidden
+      }
+
+      main {
+        padding: 18px 16px 40px
+      }
+
+      .tgrid {
+        grid-template-columns: 1fr
+      }
+
+      .tcode {
+        border-right: 0;
+        border-bottom: 1px solid var(--line)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="mbar"><button id="menuBtn" type="button" aria-label="Open menu"><span
+        class="ic"></span>Menu</button><span id="mbarT">Linux Internals</span></header>
+  <div class="scrim" id="scrim"></div>
+  <div class="app">
+    <aside id="side"></aside>
+    <main id="main"></main>
+  </div>
+
+  <script src="../vendor/codemirror/codemirror.js"></script>
+  <script src="../vendor/codemirror/matchbrackets.js"></script>
+  <script src="../vendor/codemirror/closebrackets.js"></script>
+  <script src="../vendor/codemirror/runmode.js"></script>
+  <script src="linux-engine.js"></script>
+  <script src="anims.js"></script>
+  <script>
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const cb = s => `<pre class="cb">${esc(s.trim())}</pre>`;
+    const lab = s => `<div class="lab">${s}</div>`;
+  </script>
+  <script src="unit1.js"></script>
+  <script src="unit2.js"></script>
+  <script src="unit3.js"></script>
+  <script src="unit4.js"></script>
+  <script src="unit5.js"></script>
+  <script>
+    // Lightweight CodeMirror Java mode
+    if (typeof CodeMirror !== 'undefined') {
+      const kw = /^(?:abstract|break|case|catch|class|continue|default|do|else|extends|false|final|finally|for|if|implements|import|instanceof|interface|new|null|package|private|protected|public|return|static|super|switch|this|throw|throws|true|try|while)\b/;
+      const ty = /^(?:boolean|byte|char|double|float|int|long|short|void|var|String|StringBuilder|StringBuffer|System|Math|Arrays|Integer|Double|Character)\b/;
+      CodeMirror.defineMode('java', () => ({
+        startState: () => ({ inComment: false }),
+        token(stream, state) {
+          if (state.inComment) {
+            if (stream.skipTo('*/')) { stream.next(); stream.next(); state.inComment = false; }
+            else stream.skipToEnd();
+            return 'comment';
+          }
+          if (stream.eatSpace()) return null;
+          if (stream.match('//')) { stream.skipToEnd(); return 'comment'; }
+          if (stream.match('/*')) { state.inComment = true; return 'comment'; }
+          if (stream.match(/"([^"\\]|\\.)*"/)) return 'string';
+          if (stream.match(/'([^'\\]|\\.)*'/)) return 'string';
+          if (stream.match(/^[0-9]+(\.[0-9]+)?[fFdDlL]?/)) return 'number';
+          if (stream.match(kw)) return 'keyword';
+          if (stream.match(ty)) return 'type';
+          stream.next();
+          return null;
+        }
+      }));
+    }
+
+    const HAS_CM = () => typeof CodeMirror !== 'undefined';
+
+    function hlHTML(code) {
+      if (!HAS_CM() || !CodeMirror.runMode) return esc(code);
+      let out = '';
+      CodeMirror.runMode(code, 'java', (text, style) => {
+        out += style ? `<span class="cm-${style}">${esc(text)}</span>` : esc(text);
+      });
+      return out;
+    }
+    function highlight(root) {
+      root.querySelectorAll('pre.cb:not([data-hl])').forEach(p => {
+        p.innerHTML = `<span class="cm-s-default">${hlHTML(p.textContent)}</span>`;
+        p.dataset.hl = '1';
+      });
+    }
+    function edShell(id, fname, rows) {
+      return `<div class="edwrap"><div class="edhead"><span>${esc(fname)}</span><span>Linux</span></div><textarea class="ed" id="${id}Ed" rows="${Math.max(5, Math.min(18, rows))}" spellcheck="false"></textarea></div>`;
+    }
+    function makeEditor(ta) {
+      if (!HAS_CM()) return;
+      const cm = CodeMirror.fromTextArea(ta, {
+        mode: 'java', lineNumbers: true, indentUnit: 4, tabSize: 4,
+        matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity,
+        extraKeys: { 'Ctrl-Enter': () => ta.dispatchEvent(new CustomEvent('run')), 'Cmd-Enter': () => ta.dispatchEvent(new CustomEvent('run')) }
+      });
+      ta._cm = cm;
+      cm.on('change', () => { ta.value = cm.getValue(); });
+    }
+    function setCode(ta, v) { ta.value = v; if (ta._cm) ta._cm.setValue(v); }
+    function refreshEditors(root) { root.querySelectorAll('.CodeMirror').forEach(e => e.CodeMirror && e.CodeMirror.refresh()); }
+    function showRun(el, r) {
+      el.innerHTML = r.error
+        ? `<span class="h">Error</span><span class="bad">${esc(r.error)}</span>`
+        : `<span class="h">Output</span>${r.out ? esc(r.out) : '<span class="muted">(no output)</span>'}`;
+    }
+
+    // Dynamic storage based on current chapter/unit
+    function getStorageKey() {
+      const unitNum = chIdx + 1; // chIdx 0 = Unit 1, chIdx 1 = Unit 2, etc.
+      return `linux_u${unitNum}_prog`;
+    }
+
+    let chIdx = 0;
+    const store = {
+      get() { try { return JSON.parse(localStorage.getItem(getStorageKey()) || '{}'); } catch { return {}; } },
+      set(v) { try { localStorage.setItem(getStorageKey(), JSON.stringify(v)); } catch { } }
+    };
+    let prog = store.get();
+
+    let timers = [];
+    function stopAnims() { timers.forEach(clearTimeout); timers = []; }
+    function play(steps) { let t = 0; steps.forEach(([d, f]) => { t += d; timers.push(setTimeout(f, t)); }); }
+    function scene(host, title) {
+      host.innerHTML = `<div class="ahead"><span class="lv r">Animated</span><span class="atitle">${title}</span><button class="arep">Replay</button></div><div class="acode"></div><div class="swraps"></div><div class="astats"></div><div class="acap"></div>`;
+      const q = s => host.querySelector(s);
+      return {
+        code(t) { const c = q('.acode'); c.textContent = t; c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 350); },
+        cap(h) { q('.acap').innerHTML = h; },
+        stat(name, val) {
+          let el = [...host.querySelectorAll('.stat')].find(x => x.dataset.n === name);
+          if (!el) { el = document.createElement('div'); el.className = 'stat'; el.dataset.n = name; q('.astats').appendChild(el); }
+          el.innerHTML = `${esc(name)}<b>${esc(val)}</b>`; el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 400);
+        },
+        track(o = {}) {
+          const wrap = document.createElement('div'); wrap.className = 'swrap';
+          if (o.label) wrap.innerHTML = `<div class="slab">${o.label}</div>`;
+          const st = document.createElement('div'); st.className = 'stage'; wrap.appendChild(st); q('.swraps').appendChild(wrap);
+          const W = o.w || 52, G = 8, SP = W + G, top = o.lbl ? 22 : 6;
+          const ixH = o.idx === false ? 0 : 20;
+          st.style.height = (top + 44 + ixH + (o.ptr ? 44 : 6)) + 'px';
+          const ptr = document.createElement('div'); ptr.className = 'aptr'; ptr.style.top = (top + 44 + ixH + 4) + 'px'; ptr.style.opacity = 0; st.appendChild(ptr);
+          let items = [];
+          const mk = (v, l) => { const d = document.createElement('div'); d.className = 'abox'; d.style.width = W + 'px'; d.style.top = top + 'px'; d.innerHTML = (l ? `<span class="lbl">${esc(l)}</span>` : '') + `<span class="val">${esc(v)}</span><span class="ix"></span>`; st.appendChild(d); return { el: d, v }; };
+          const lay = () => { const n = items.length; items.forEach((it, i) => { it.el.style.transform = `translateX(${i * SP}px)`; it.el.style.opacity = ''; if (o.idx !== false) it.el.querySelector('.ix').innerHTML = `[${i}]`; }); st.style.width = Math.max(n, o.min || 0) * SP + 'px'; };
+          const enter = (it, i) => { it.el.style.transform = `translate(${i * SP}px,-34px)`; it.el.style.opacity = 0; requestAnimationFrame(() => requestAnimationFrame(lay)); };
+          return {
+            set(vals, lbls) { items.forEach(it => it.el.remove()); items = vals.map((v, i) => mk(v, lbls && lbls[i])); lay(); return this; },
+            push(v, l) { const it = mk(v, l); items.push(it); enter(it, items.length - 1); },
+            removeAt(i) { const it = items.splice(i, 1)[0]; lay(); it.el.style.opacity = 0; it.el.style.transform += ' translateY(34px)'; setTimeout(() => it.el.remove(), 500); return it.v; },
+            hl(idx, cls = 'hl') { items.forEach((it, i) => it.el.classList.toggle(cls, idx.includes(i))); },
+            clear() { items.forEach(it => it.el.classList.remove('hl', 'ok', 'dim')); },
+            pop(i) { const e = items[i].el; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); },
+            ptr(i, text, bad) { ptr.style.opacity = 1; ptr.style.transform = `translateX(${i * SP + W / 2}px)`; ptr.innerHTML = `<div><span>▲</span>${esc(text)}</div>`; ptr.classList.toggle('bad', !!bad); },
+            noptr() { ptr.style.opacity = 0; }
+          };
+        }
+      };
+    }
+
+    function valHTML(v) {
+      if (v.t === 'list') {
+        const boxes = v.items.map((x, i) => `<div class="bx"><div class="v">${esc(x)}</div><div class="i">[${i}]</div></div>`).join('');
+        return `<div class="boxes">${boxes}</div>`;
+      }
+      return `<span class="sv">${esc(v.v)}</span>`;
+    }
+    function varsHTML(after, before) {
+      const keys = Object.keys(after);
+      if (!keys.length) return '<span class="muted">No local variables yet</span>';
+      return keys.map(k => {
+        const chg = !before || JSON.stringify(before[k]) !== JSON.stringify(after[k]);
+        return `<div class="var${chg ? ' chg' : ''}"><div class="nm">${esc(k)}</div><div>${valHTML(after[k])}</div></div>`;
+      }).join('');
+    }
+    function startTrace(el, code) {
+      const r = LinuxEngine.traceLinux(code);
+      if (r.error) { el.innerHTML = `<div class="out"><span class="h">Error</span><span class="bad">${esc(r.error)}</span></div>`; return; }
+      const steps = r.steps;
+      if (!steps.length) { el.innerHTML = `<div class="out"><span class="h">Trace</span><span class="muted">No executable steps.</span></div>`; return; }
+      const lines = code.split('\n');
+      let k = 0, timer = null;
+      el.innerHTML = `<div class="tbox">
+    <div class="tbar"><button id="tPrev">◀ Step</button><button id="tPlay" class="pri">▶ Auto</button><button id="tNext">Step ▶</button><input type="range" id="tRng" min="0" max="${steps.length - 1}" value="0"><span class="tstep" id="tSt"></span></div>
+    <div class="tgrid"><div class="tcode" id="tCode"></div><div class="tright"><div><div class="tlab">Variables in memory</div><div id="tVars"></div></div><div><div class="tlab">Console output</div><div class="tout" id="tOut"></div></div></div></div>
+    <div class="tleg"><span><span class="sw" style="background:var(--ran)"></span>Executed line</span><span><span class="sw" style="background:var(--next)"></span>Next line</span></div>
+  </div>`;
+      const $ = s => el.querySelector(s);
+      function draw() {
+        const st = steps[k], prev = k > 0 ? steps[k - 1].vars : null, nxt = k < steps.length - 1 ? steps[k + 1].ln : -1;
+        $('#tSt').textContent = `Step ${k + 1} / ${steps.length}`;
+        $('#tRng').value = k;
+        $('#tCode').innerHTML = lines.map((l, idx) => {
+          const ln = idx + 1;
+          const cls = ln === st.ln ? ' ran' : ln === nxt ? ' nxt' : '';
+          return `<div class="tl${cls}"><span class="ln">${ln}</span><span>${hlHTML(l)}</span></div>`;
+        }).join('');
+        $('#tVars').innerHTML = varsHTML(st.vars, prev);
+        $('#tOut').textContent = st.out || '(none yet)';
+      }
+      $('#tPrev').onclick = () => { if (k > 0) { k--; draw(); } };
+      $('#tNext').onclick = () => { if (k < steps.length - 1) { k++; draw(); } };
+      $('#tRng').oninput = e => { k = +e.target.value; draw(); };
+      $('#tPlay').onclick = () => {
+        if (timer) { clearInterval(timer); timer = null; $('#tPlay').textContent = '▶ Auto'; return; }
+        $('#tPlay').textContent = '⏸ Pause';
+        timer = setInterval(() => { if (k < steps.length - 1) { k++; draw(); } else { clearInterval(timer); timer = null; $('#tPlay').textContent = '▶ Auto'; } }, 850);
+      };
+      draw();
+    }
+
+    // CHAPTERS array is defined in unit2.js (which initializes with Unit I) and extended by unit3.js
+    // The structure is: { num, unit, title, lead, sections: [...], quiz, practice }
+
+    // Ensure CHAPTERS is available globally
+    if (typeof CHAPTERS === 'undefined') {
+      console.error('FATAL: CHAPTERS array not loaded!');
+      alert('Error: Course content not loaded. Please refresh the page.');
+    }
+
+    let CH = CHAPTERS[chIdx], SECTIONS = CH.sections, PAGES = [];
+    let cur = 0, tab = 'learn', slide = 0, openSec = 'ch1';
+    let openAllUnits = [];
+
+    function buildPages() {
+      CH = CHAPTERS[chIdx];
+      SECTIONS = CH.sections;
+      PAGES = [{ home: true }];
+      SECTIONS.forEach(sec => {
+        sec.lessons.forEach((l, k) => PAGES.push({ sec, l, k }));
+        // No chapter quizzes - only unit quiz
+      });
+      // Add Practice page (locked until all topics complete)
+      if (CH.practice && CH.practice.length > 0) {
+        PAGES.push({ practice: true });
+      }
+      PAGES.push({ unitQuiz: true }); // Unit Final Assessment (locked until practice complete)
+      PAGES.push({ summary: true });
+    }
+    buildPages();
+
+    function switchChapter(idx) {
+      chIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+      prog = store.get(); // Reload progress for new unit
+      buildPages();
+      openSec = SECTIONS[0].id;
+      go(0);
+    }
+
+    const quizName = sec => sec.quizTitle || `Chapter ${sec.num} Quiz`;
+    const lessonDone = l => l.practice ? l.practice.every((_, j) => prog[l.id + '_try' + j]) : !!prog[l.id + '_try0'];
+    const chapterComplete = sec => sec.lessons.every(lessonDone);
+    const allTopicsComplete = () => SECTIONS.every(chapterComplete); // All topics in the current unit complete
+    const allTopicsCount = () => SECTIONS.reduce((total, section) => total + section.lessons.length, 0);
+    const practiceComplete = () => CH.practice && CH.practice.every((_, j) => prog['practice_' + j]);
+    const practiceUnlocked = () => allTopicsComplete();
+    const unitQuizUnlocked = () => practiceComplete(); // Quiz unlocks after Practice
+    const STEPS = [['learn', 'Learn'], ['explore', 'Explore'], ['pred', 'Predict'], ['try', 'Try it yourself']];
+    const LV = { b: 'Basic', a: 'Advanced', r: 'Real world' };
+    const pageTitle = p => p.home ? `Chapter ${CH.num} overview` : p.summary ? `Chapter ${CH.num} summary and download` : p.practice ? `${CH.unit} Practice` : p.unitQuiz ? `${CH.unit} Final Assessment` : p.l.title;
+
+    function renderSide() {
+      const curSec = PAGES[cur].sec ? PAGES[cur].sec.id : null;
+      const currentSection = SECTIONS.find(sec => sec.id === (curSec || openSec)) || SECTIONS[0];
+      const currentLocalChapterNum = SECTIONS.findIndex(sec => sec.id === currentSection.id) + 1;
+      let h = `<a class="brand" data-i="0" title="${CH.unit} overview"><img class="slogo" src="../assets/smvec-logo.png" alt="SMVEC"><div class="d">B.Tech. AI &amp; DS · Sem IV · Linux OS</div><div class="n">Chapter ${currentLocalChapterNum} · ${CH.unit}: ${currentSection.title}</div><div class="s">Linux Internals</div></a>`;
+      h += `<div style="display:flex;gap:4px;margin:0 6px 10px">${CHAPTERS.map((unit, unitIdx) => `<button class="${unitIdx === chIdx ? 'pri' : ''}" data-nav-unit="${unitIdx}" style="flex:1;padding:4px 6px;font-size:.74em">${unit.unit}</button>`).join('')}</div>`;
+      h += `<a class="${cur === 0 ? 'on' : ''}" data-i="0" style="margin-bottom:4px"><span class="ck">⌂</span>${CH.unit} overview</a>`;
+
+      let pi = 1;
+      SECTIONS.forEach((sec, sectionIdx) => {
+        const done = sec.lessons.filter(lessonDone).length;
+        const unitText = sec.lessons[0].practice ? 'practice sets' : 'sub-topics';
+        const open = openSec === sec.id;
+        const here = curSec === sec.id;
+        const pct = Math.round(done / sec.lessons.length * 100);
+        h += `<button class="sec${open ? ' open' : ''}${here ? ' here' : ''}" data-s="${sec.id}" aria-expanded="${open}">
+      <span class="snum">${sectionIdx + 1}</span><span class="stx"><span class="sti">${sec.title}</span><span class="ssub">${done} of ${sec.lessons.length} ${unitText}</span></span><span class="chev">›</span>
+      <span class="sbar"><i style="width:${pct}%"></i></span></button>`;
+        h += `<div class="slist"${open ? '' : ' hidden'}>`;
+        sec.lessons.forEach((lesson, lessonIdx) => {
+          const done = lessonDone(lesson);
+          h += `<a class="${cur === pi ? 'on' : ''}" data-i="${pi}"><span class="ck${done ? ' done' : ''}">${done ? '✓' : lessonIdx + 1}</span>${lesson.title}</a>`;
+          pi++;
+        });
+        h += `</div>`;
+      });
+
+      if (CH.practice && CH.practice.length > 0) {
+        const practiceIdx = pi++;
+        const practiceDone = practiceComplete();
+        h += `<a class="${!practiceUnlocked() ? 'locked ' : ''}${cur === practiceIdx ? 'on' : ''}" data-i="${practiceIdx}" title="${!practiceUnlocked() ? 'Complete all topics to unlock' : CH.unit + ' Practice'}"><span class="ck${practiceDone ? ' done' : ''}">${practiceDone ? '✓' : 'P'}</span>${CH.unit} Practice${!practiceUnlocked() ? ' 🔒' : ''}</a>`;
+      }
+
+      const unitQuizIdx = pi++;
+      const unitQuizDone = prog[CH.qkey];
+      h += `<a class="${!unitQuizUnlocked() ? 'locked ' : ''}${cur === unitQuizIdx ? 'on' : ''}" data-i="${unitQuizIdx}" title="${!unitQuizUnlocked() ? 'Complete Practice to unlock' : CH.unit + ' Final Assessment'}"><span class="ck${unitQuizDone ? ' done' : ''}">${unitQuizDone ? '✓' : 'Q'}</span>${CH.unit} Final Assessment${!unitQuizUnlocked() ? ' 🔒' : ''}</a>`;
+      h += `<a class="sumlink${cur === pi ? ' on' : ''}" data-i="${pi}"><span class="ck">★</span>${CH.unit} summary and download</a>`;
+
+      h += `<div class="grp">All chapters</div>`;
+      CHAPTERS.forEach((unit, unitIdx) => {
+        const isOpen = openAllUnits.includes(unitIdx);
+        h += `<button class="sec${isOpen ? ' open' : ''}${unitIdx === chIdx ? ' here' : ''}" data-all-unit="${unitIdx}" aria-expanded="${isOpen}">
+      <span class="snum">${unit.num}</span><span class="stx"><span class="sti">${unit.unit} · ${unit.title}</span><span class="ssub">${unit.sections.length} chapters</span></span><span class="chev">›</span></button>`;
+        if (isOpen) {
+          h += `<div class="slist">`;
+          unit.sections.forEach((section, sectionIdx) => {
+            const active = unitIdx === chIdx && currentSection.id === section.id;
+            const localChapterNum = sectionIdx + 1;
+            h += `<a class="${active ? 'on' : ''}" data-all-chapter-unit="${unitIdx}" data-all-chapter-section="${sectionIdx}"><span class="ck">${localChapterNum}</span><span><b>Chapter ${localChapterNum}</b> · ${section.title}</span></a>`;
+          });
+          h += `</div>`;
+        }
+      });
+
+      h += `<div class="side-foot"><button id="tchBtn">${document.body.classList.contains('teacher') ? 'Teacher mode: on' : 'Teacher mode: off'}</button><div class="st">Linux Engine Ready (Offline)</div></div>`;
+      const sd = document.getElementById('side'); sd.innerHTML = h;
+      sd.querySelectorAll('a[data-i]:not(.locked)').forEach(a => a.onclick = () => go(+a.dataset.i));
+
+      sd.querySelectorAll('button[data-nav-unit]').forEach(b => {
+        b.onclick = () => switchChapter(+b.dataset.navUnit);
+      });
+
+      sd.querySelectorAll('button[data-all-unit]').forEach(b => {
+        b.onclick = () => {
+          const unitIdx = +b.dataset.allUnit;
+          const openIdx = openAllUnits.indexOf(unitIdx);
+          if (openIdx === -1) openAllUnits.push(unitIdx);
+          else openAllUnits.splice(openIdx, 1);
+          renderSide();
+        };
+      });
+
+      sd.querySelectorAll('a[data-all-chapter-unit]').forEach(a => {
+        a.onclick = () => {
+          const unitIdx = +a.dataset.allChapterUnit;
+          const sectionIdx = +a.dataset.allChapterSection;
+          if (unitIdx !== chIdx) switchChapter(unitIdx);
+          let pageIdx = 1;
+          for (let idx = 0; idx < sectionIdx; idx++) pageIdx += CHAPTERS[unitIdx].sections[idx].lessons.length;
+          go(pageIdx);
+        };
+      });
+
+      sd.querySelectorAll('button.sec[data-s]').forEach(b => {
+        b.onclick = () => {
+          openSec = openSec === b.dataset.s ? null : b.dataset.s;
+          renderSide();
+        };
+      });
+
+      document.getElementById('tchBtn').onclick = e => { const t = document.body.classList.toggle('teacher'); document.body.classList.toggle('big', t); e.target.textContent = 'Teacher mode: ' + (t ? 'on' : 'off'); };
+    }
+
+    function setMenu(open) { document.body.classList.toggle('menu', open); }
+    document.getElementById('menuBtn').addEventListener('click', () => setMenu(!document.body.classList.contains('menu')));
+    document.getElementById('scrim').addEventListener('click', () => setMenu(false));
+
+    function go(i) {
+      setMenu(false); stopAnims();
+      if (document.fullscreenElement) document.exitFullscreen();
+      cur = Math.max(0, Math.min(PAGES.length - 1, i));
+      tab = 'learn'; slide = 0;
+      if (PAGES[cur].sec) openSec = PAGES[cur].sec.id;
+      renderSide();
+      const P = PAGES[cur];
+      P.home ? renderHome() : P.summary ? renderSummary() : P.practice ? renderUnitPractice() : P.unitQuiz ? renderUnitQuiz() : P.l.practice ? renderPractice() : renderLesson();
+      window.scrollTo(0, 0);
+    }
+
+    function renderHome() {
+      const m = document.getElementById('main');
+      m.innerHTML = `<div class="cover"><section class="hero">
+    <div class="band"><img class="logo" src="../assets/smvec-logo.png" alt="SMVEC"></div>
+    <div class="body">
+      <p class="prog">Department of Artificial Intelligence and Data Science · B.Tech. Semester IV</p>
+      <span class="daytag" style="margin-top:14px">${CH.unit} · CHAPTER ${CH.num}</span>
+      <h1>Linux Internals: ${CH.title}</h1>
+      <p class="lead">${CH.lead}</p>
+      <div style="margin:24px auto 0;max-width:860px;text-align:left;padding-top:20px;border-top:1px solid var(--line)">
+        <div class="lab" style="margin-bottom:8px">Course Outcome (${CH.co})</div>
+        <table class="t" style="margin-bottom:0">
+          <tr><th>CO</th><th>On completion of Chapter ${CH.num} (${CH.unit}), students will be able to</th><th>BT Level</th></tr>
+          <tr><td><b>${CH.co}</b></td><td>${CH.coText}</td><td>${CH.bt}</td></tr>
+        </table>
+      </div>
+      <div class="rp"><div class="av">JM</div><div><b>Dr. J. Madhusudhanan</b><span>Resource person · Head of the Department, AI &amp; DS</span></div></div>
+      <button class="pri go" id="startU1">Start with Section 01 · ${SECTIONS[0].title} ▶</button>
+    </div>
+  </section></div>`;
+      document.getElementById('startU1').onclick = () => go(1);
+    }
+
+    function qnav(name, labels) {
+      return `<div class="qnav" data-q="${name}" role="tablist">${labels.map((t, j) => `<button data-j="${j}" role="tab"><span class="qn">${j + 1}</span><span class="qt">${t}</span></button>`).join('')}</div>`;
+    }
+    function codeBlock(el, code, id, fname) {
+      el._code = code;
+      el.innerHTML = edShell(id, fname || 'Terminal', code.split('\n').length + 1) + `
+    <div class="row"><button class="pri" id="${id}Run">▶ Run</button><button id="${id}Tr">Trace step by step</button><button class="ghost" id="${id}Reset">Reset code</button><span class="kbd">Ctrl + Enter runs</span></div>
+    <div class="out" id="${id}Out"></div><div class="trace" id="${id}Trace"></div>`;
+      const $ = s => document.getElementById(id + s);
+      $('Ed').value = code; makeEditor($('Ed'));
+      $('Ed').addEventListener('run', () => $('Run').click());
+      $('Run').onclick = () => { $('Trace').innerHTML = ''; showRun($('Out'), LinuxEngine.runLinux($('Ed').value)); };
+      $('Tr').onclick = () => { $('Out').innerHTML = ''; startTrace($('Trace'), $('Ed').value); };
+      $('Reset').onclick = () => { setCode($('Ed'), el._code); $('Out').innerHTML = ''; $('Trace').innerHTML = ''; };
+    }
+    function exploreBlock(el, e, key) {
+      // Render interactive OS visualization/simulation
+      el.innerHTML = `<div class="intro">${e.desc || ''}</div>
+    <div id="${key}_anim" class="anim"></div>
+    ${e.controls ? `<div class="row" style="margin-top:14px">${e.controls.map((c, i) => `<button data-ctrl="${i}">${c.label}</button>`).join('')}</div>` : ''}`;
+      
+      // Initialize animation if provided
+      if (e.init && typeof window[e.init] === 'function') {
+        window[e.init](key + '_anim', e.data || {});
+      }
+      
+      // Setup control buttons
+      if (e.controls) {
+        e.controls.forEach((c, i) => {
+          const btn = el.querySelector(`[data-ctrl="${i}"]`);
+          if (btn && c.action && typeof window[c.action] === 'function') {
+            btn.onclick = () => window[c.action](key + '_anim', c.params || {});
+          }
+        });
+      }
+    }
+    function predBlock(el, p, key, onOk) {
+      let unlocked = !!prog[key];
+      
+      // Handle different prediction types
+      const isScenario = p.scenario; // OS scenario-based predictions
+      const isCommand = p.command; // Linux command prediction
+      
+      let content = '';
+      if (isScenario) {
+        content = `<div style="margin-bottom:12px"><p><b>Scenario:</b> ${p.scenario}</p></div>`;
+      } else if (isCommand) {
+        content = `<div style="margin-bottom:12px"><p><b>Command:</b> <code>${esc(p.command)}</code></p><p>${p.desc || ''}</p></div>`;
+      } else {
+        content = `<pre class="cb">${esc(p.code || p.question || '')}</pre>`;
+      }
+      
+      el.innerHTML = `<div style="margin-bottom:8px"><span class="lv ${p.lv || 'b'}">${LV[p.lv || 'b']}</span></div>
+    ${content}
+    <p><b>${p.question || 'What will be the result?'}</b></p>
+    <div class="opts">${p.opts.map(o => `<button data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <div class="row"><button class="pri" data-a="chk">Submit answer</button><span class="err"></span></div>
+    <div class="pres"></div>
+    ${p.visual ? `<div id="${key}_visual" class="anim" style="margin-top:14px;display:none"></div>` : ''}`;
+      
+      highlight(el);
+      const q = s => el.querySelector(s);
+      let pick = null;
+      el.querySelectorAll('.opts button').forEach(b => b.onclick = () => { 
+        pick = b.dataset.v; 
+        q('.err').textContent = ''; 
+        el.querySelectorAll('.opts button').forEach(x => x.classList.toggle('sel', x === b)); 
+      });
+      
+      q('[data-a=chk]').onclick = () => {
+        if (pick === null) { q('.err').textContent = 'Choose an answer first.'; return; }
+        unlocked = true;
+        const ok = pick === p.ans;
+        
+        let explanation = `<div class="note ${ok ? 'k' : 'm'}"><b>${ok ? '✓ Correct!' : '✗ Not quite.'}</b> ${esc(p.why)}</div>`;
+        if (p.detail) {
+          explanation += `<div class="note d" style="margin-top:8px"><b>Explanation:</b> ${p.detail}</div>`;
+        }
+        q('.pres').innerHTML = explanation;
+        
+        // Show visual demonstration if available
+        if (p.visual && q('#' + key + '_visual')) {
+          const visualEl = q('#' + key + '_visual');
+          visualEl.style.display = 'block';
+          if (typeof window[p.visual] === 'function') {
+            window[p.visual](key + '_visual', p.visualData || {});
+          }
+        }
+        
+        if (ok) { prog[key] = 1; store.set(prog); onOk && onOk(); }
+      };
+    }
+    function tryBlock(el, t, id, key, onOk) {
+      const saved = prog[key + '_code'];
+      
+      // Determine activity type
+      const isCommand = t.type === 'command';
+      const isMatch = t.type === 'match';
+      const isFillBlank = t.type === 'fillblank';
+      const isScenario = t.type === 'scenario';
+      
+      if (isMatch) {
+        // Match-the-following activity
+        el.innerHTML = `<div class="task"><b>${esc(t.label || 'Task')}</b><p style="margin:6px 0 0">${t.prompt}</p></div>
+        <div style="margin-top:12px">
+          <table class="t">
+            <tr><th>Column A</th><th>Your Answer</th><th>Column B</th></tr>
+            ${t.items.map((item, i) => `
+              <tr>
+                <td><b>${item.left}</b></td>
+                <td><select data-idx="${i}"><option value="">--Select--</option>${t.items.map((it, j) => `<option value="${j}">${it.right}</option>`).join('')}</select></td>
+                <td class="muted">Options listed in select</td>
+              </tr>
+            `).join('')}
+          </table>
+        </div>
+        <div class="row"><button class="pri" id="${id}Chk">Check answers</button></div>
+        <div id="${id}Res"></div>`;
+        
+        const $ = s => document.getElementById(id + s);
+        $('Chk').onclick = () => {
+          let correct = 0;
+          const results = [];
+          el.querySelectorAll('select').forEach((sel, i) => {
+            const selected = parseInt(sel.value);
+            const isCorrect = selected === i;
+            if (isCorrect) correct++;
+            results.push(`<div class="note ${isCorrect ? 'k' : 'm'}"><b>${t.items[i].left}</b> → ${isCorrect ? '✓ Correct' : '✗ Incorrect (should match with: ' + t.items[i].right + ')'}</div>`);
+          });
+          $('Res').innerHTML = results.join('');
+          if (correct === t.items.length) {
+            prog[key] = 1; store.set(prog); onOk && onOk();
+          }
+        };
+        
+      } else if (isFillBlank) {
+        // Fill in the blanks
+        el.innerHTML = `<div class="task"><b>${esc(t.label || 'Task')}</b><p style="margin:6px 0 0">${t.prompt}</p></div>
+        <div style="margin-top:12px">
+          ${t.blanks.map((blank, i) => `
+            <div style="margin-bottom:12px">
+              <p>${blank.question}</p>
+              <input type="text" id="${id}Input${i}" placeholder="Your answer" style="width:100%;max-width:400px;padding:8px;font-size:0.9em;border:1px solid var(--line);border-radius:6px">
+            </div>
+          `).join('')}
+        </div>
+        <div class="row"><button class="pri" id="${id}Chk">Check answers</button></div>
+        <div id="${id}Res"></div>`;
+        
+        const $ = s => document.getElementById(id + s);
+        $('Chk').onclick = () => {
+          let correct = 0;
+          const results = [];
+          t.blanks.forEach((blank, i) => {
+            const input = document.getElementById(id + 'Input' + i);
+            const answer = input.value.trim().toLowerCase();
+            const expected = (blank.answer || '').toLowerCase();
+            const isCorrect = answer === expected || (blank.accept && blank.accept.map(a => a.toLowerCase()).includes(answer));
+            if (isCorrect) correct++;
+            results.push(`<div class="note ${isCorrect ? 'k' : 'm'}"><b>Q${i + 1}:</b> ${isCorrect ? '✓ Correct' : '✗ Expected: ' + blank.answer}</div>`);
+          });
+          $('Res').innerHTML = results.join('');
+          if (correct === t.blanks.length) {
+            prog[key] = 1; store.set(prog); onOk && onOk();
+          }
+        };
+        
+      } else if (isScenario) {
+        // Scenario-based question with text answer
+        el.innerHTML = `<div class="task"><b>${esc(t.label || 'Task')}</b><p style="margin:6px 0 0">${t.prompt}</p></div>
+        <div style="margin-top:12px">
+          <textarea id="${id}Answer" rows="6" style="width:100%;padding:10px;font-family:var(--sans);font-size:0.9em;border:1px solid var(--line);border-radius:6px;resize:vertical" placeholder="Type your answer here..."></textarea>
+        </div>
+        <div class="row"><button class="pri" id="${id}Chk">Submit</button></div>
+        <div id="${id}Res"></div>`;
+        
+        const $ = s => document.getElementById(id + s);
+        $('Chk').onclick = () => {
+          const answer = $('Answer').value.trim();
+          if (answer.length < 10) {
+            $('Res').innerHTML = `<div class="note m"><b>Too short.</b> Please provide a more detailed answer (at least 10 characters).</div>`;
+            return;
+          }
+          $('Res').innerHTML = `<div class="note k"><b>Submitted!</b> ${t.feedback || 'Your answer has been recorded.'}</div>
+            ${t.model ? `<div class="note d" style="margin-top:8px"><b>Model Answer:</b> ${t.model}</div>` : ''}`;
+          prog[key] = 1; store.set(prog); onOk && onOk();
+        };
+        
+      } else {
+        // Command-based or code-based activity (default)
+        const fileName = isCommand ? 'Terminal' : (t.filename || 'script.sh');
+        el.innerHTML = `<div class="task"><b>${esc(t.label || 'Task')}</b><p style="margin:6px 0 0">${t.prompt}</p></div>
+        ${edShell(id, fileName, (saved || t.starter).split('\n').length + 2)}
+        <div class="row"><button class="pri" id="${id}Chk">▶ ${isCommand ? 'Run commands' : 'Run and check'}</button><button class="ghost" id="${id}Reset">Reset</button></div>
+        <div class="out" id="${id}Out"></div><div id="${id}Res"></div>`;
+        
+        const $ = s => document.getElementById(id + s);
+        $('Ed').value = saved || t.starter; 
+        makeEditor($('Ed'));
+        $('Ed').addEventListener('run', () => $('Chk').click());
+        
+        $('Chk').onclick = () => {
+          const code = $('Ed').value;
+          prog[key + '_code'] = code; store.set(prog);
+          
+          if (t.tests && t.tests.length > 0) {
+            // Run validation tests
+            const res = LinuxEngine.checkLinux(code, t.tests);
+            if (res.error) { 
+              showRun($('Out'), { error: res.error }); 
+              $('Res').innerHTML = ''; 
+              return; 
+            }
+            showRun($('Out'), { out: res.out });
+            $('Res').innerHTML = res.results.map(x => `<div class="note ${x.passed ? 'k' : 'm'}"><b>${x.passed ? '✓ Passed:' : '✗ Failed:'}</b> ${esc(x.label)}</div>`).join('');
+            if (res.allPassed) { 
+              prog[key] = 1; store.set(prog); onOk && onOk(); 
+            }
+          } else {
+            // Just run and show output
+            const res = LinuxEngine.runLinux(code);
+            showRun($('Out'), res);
+            if (res.out) {
+              $('Res').innerHTML = `<div class="note k"><b>Executed!</b> ${t.hint || 'Review the output above.'}</div>`;
+              prog[key] = 1; store.set(prog); onOk && onOk();
+            }
+          }
+        };
+        
+        $('Reset').onclick = () => { 
+          setCode($('Ed'), t.starter); 
+          $('Out').innerHTML = ''; 
+          $('Res').innerHTML = ''; 
+        };
+      }
+    }
+
+    function renderLesson() {
+      const P = PAGES[cur], l = P.l, i = P.k, sec = P.sec, S = l.slides;
+      const m = document.getElementById('main');
+      m.innerHTML = `
+  <div class="crumb">Chapter ${CH.num} / Section ${sec.num} ${sec.title} / Sub-topic ${i + 1} of ${sec.lessons.length}</div>
+  <h1 class="lt">${l.title}</h1>
+  <p class="ls">${l.sub}</p>
+  <div class="tabs" id="tabs">${STEPS.map(([k, n], j) => `<button data-t="${k}"><span class="tn">${j + 1}</span>${n}</button>`).join('')}</div>
+
+  <section class="pane" id="p-learn">
+    <div class="deck" id="deck"><div class="slide" id="slide"></div>
+      <div class="deckbar"><button id="sPrev">◀ Previous</button><div class="dots" id="dots"></div><button id="sPres" class="ghost">Present</button><button id="sNext" class="pri">Next ▶</button></div>
+    </div>
+    <div class="notes"><b>Teacher notes.</b> ${l.notes}</div>
+  </section>
+
+  <section class="pane" id="p-explore">
+    ${qnav('explore', l.explore ? l.explore.map(e => e.title) : [])}
+    <div class="card"><p class="intro">Interact with <b>visualizations and simulations</b> to understand how operating systems work internally.</p>
+    ${l.explore ? l.explore.map((e, j) => `<div class="qitem" data-g="explore" data-j="${j}"><h3 class="qh">${e.title}</h3><div id="exploreBlock${j}"></div></div>`).join('') : '<p class="intro">No interactive visualizations for this topic yet.</p>'}
+    </div>
+  </section>
+
+  <section class="pane" id="p-pred">
+    ${qnav('pred', l.predict.map(p => p.title || LV[p.lv] || 'Prediction'))}
+    <p class="intro">Analyze the scenario and <b>predict the outcome</b> before revealing the answer.</p>
+    ${l.predict.map((_, j) => `<div class="qitem" data-g="pred" data-j="${j}"><div class="card" id="pr${j}"></div></div>`).join('')}
+  </section>
+
+  <section class="pane" id="p-try">
+    ${qnav('try', l.tryit.map((t, j) => t.label || `Task ${j + 1}`))}
+    <p class="intro">Apply what you learned by <b>completing practical exercises</b> and activities.</p>
+    ${l.tryit.map((_, j) => `<div class="qitem" data-g="try" data-j="${j}"><div class="card" id="ta${j}"></div></div>`).join('')}
+  </section>
+
+  <div class="foot"><span><button class="ghost" id="prevL">◀ ${pageTitle(PAGES[cur - 1])}</button></span><button id="nextStep" class="pri"></button></div>`;
+
+      const $ = id => document.getElementById(id);
+      function marks() {
+        const done = { pred: !!prog[l.id + '_pred0'], try: !!prog[l.id + '_try0'] };
+        STEPS.forEach(([k], j) => document.querySelectorAll('#tabs .tn')[j].classList.toggle('done', !!done[k]));
+        document.querySelectorAll('.qnav[data-q="pred"] button').forEach(b => b.classList.toggle('done', !!prog[l.id + '_pred' + b.dataset.j]));
+        document.querySelectorAll('.qnav[data-q="try"] button').forEach(b => b.classList.toggle('done', !!prog[l.id + '_try' + b.dataset.j]));
+      }
+      function pickQ(name, j) {
+        const nav = document.querySelector(`.qnav[data-q="${name}"]`); if (!nav) return;
+        const pane = nav.closest('.pane');
+        pane.querySelectorAll(`.qitem[data-g="${name}"]`).forEach(el => el.hidden = +el.dataset.j !== j);
+        nav.querySelectorAll('button').forEach(bt => bt.classList.toggle('on', +bt.dataset.j === j));
+        refreshEditors(pane);
+      }
+      document.querySelectorAll('.qnav').forEach(nav => nav.querySelectorAll('button').forEach(bt => bt.onclick = () => pickQ(nav.dataset.q, +bt.dataset.j)));
+
+      function showTab(t) {
+        tab = t;
+        if (t !== 'learn') stopAnims();
+        document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+        document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
+        marks();
+        const idx = STEPS.findIndex(s => s[0] === t);
+        const nextPage = PAGES[cur + 1];
+        $('nextStep').textContent = idx < STEPS.length - 1
+          ? `Next: ${STEPS[idx + 1][1]} ▶`
+          : nextPage.quiz
+            ? `Go to ${quizName(sec)} ▶`
+            : nextPage.l
+              ? `Next sub-topic: ${nextPage.l.title} ▶`
+              : `Go to ${pageTitle(nextPage)} ▶`;
+        $('nextStep').onclick = () => { if (idx < STEPS.length - 1) { showTab(STEPS[idx + 1][0]); window.scrollTo(0, 0); } else go(cur + 1); };
+        if (t === 'learn') drawSlide(); else refreshEditors($('p-' + t));
+      }
+      $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+
+      function drawSlide() {
+        stopAnims();
+        const s = S[slide];
+        const el = $('slide');
+        el.className = 'slide' + (s.lv === 'a' ? ' adv' : s.lv === 'r' ? ' real' : '');
+        el.innerHTML = `<div class="top"><span class="kick">${s.k}</span><span class="lv ${s.lv}">${LV[s.lv]}</span></div><h2>${s.t}</h2><div class="body">${s.b}</div><div class="pn">${slide + 1} / ${S.length}</div>`;
+        highlight(el);
+        el.querySelectorAll('[data-anim]').forEach(box => {
+          const fn = ANIMS[box.dataset.anim];
+          if (!fn) return;
+          fn(box);
+          const rep = box.querySelector('.arep');
+          if (rep) rep.onclick = () => { stopAnims(); fn(box); const r2 = box.querySelector('.arep'); if (r2) r2.onclick = rep.onclick; };
+        });
+        $('dots').innerHTML = S.map((x, j) => `<span class="${x.lv}${j === slide ? ' on' : ''}" data-j="${j}"></span>`).join('');
+        $('dots').querySelectorAll('span').forEach(d => d.onclick = () => { slide = +d.dataset.j; drawSlide(); });
+        $('sPrev').disabled = slide === 0;
+        $('sNext').textContent = slide === S.length - 1 ? 'Explore ▶' : 'Next ▶';
+      }
+      $('sPrev').onclick = () => { if (slide > 0) { slide--; drawSlide(); } };
+      $('sNext').onclick = () => { if (slide < S.length - 1) { slide++; drawSlide(); } else showTab('explore'); };
+      $('sPres').onclick = () => { const d = $('deck'); if (!document.fullscreenElement) d.requestFullscreen && d.requestFullscreen(); else document.exitFullscreen(); };
+
+      if (l.explore && l.explore.length > 0) {
+        l.explore.forEach((e, j) => exploreBlock($('exploreBlock' + j), e, l.id + '_explore' + j));
+      }
+      l.predict.forEach((p, j) => predBlock($('pr' + j), p, l.id + '_pred' + j, () => { marks(); renderSide(); }));
+      l.tryit.forEach((t, j) => tryBlock($('ta' + j), t, 'ta' + j, l.id + '_try' + j, () => { marks(); renderSide(); }));
+      pickQ('explore', 0); pickQ('pred', 0); pickQ('try', 0);
+      $('prevL').onclick = () => go(cur - 1);
+      showTab(tab);
+    }
+
+    function renderPractice() {
+      const P = PAGES[cur], l = P.l, sec = P.sec, nextP = PAGES[cur + 1];
+      const m = document.getElementById('main');
+      m.innerHTML = `<div class="crumb">Chapter ${CH.num} / Section ${sec.num} ${sec.title} / ${l.title}</div>
+  <h1 class="lt">${l.title}</h1><p class="ls">${l.sub}</p>
+  ${qnav('pr', l.practice.map((t, j) => t.label || `Problem ${j + 1}`))}
+  ${l.practice.map((_, j) => `<div class="qitem" data-g="pr" data-j="${j}"><div class="card" id="prk${j}"></div></div>`).join('')}
+  <div class="foot"><button class="ghost" id="prevL">◀ ${pageTitle(PAGES[cur - 1])}</button>${nextP ? `<button class="pri" id="nextP">Next: ${pageTitle(nextP)} ▶</button>` : ''}</div>`;
+      const pick = j => {
+        m.querySelectorAll('.qitem[data-g="pr"]').forEach(el => el.hidden = +el.dataset.j !== j);
+        m.querySelectorAll('.qnav button').forEach(b => b.classList.toggle('on', +b.dataset.j === j));
+        refreshEditors(m);
+      };
+      const mark = () => m.querySelectorAll('.qnav button').forEach(b => b.classList.toggle('done', !!prog[l.id + '_try' + b.dataset.j]));
+      m.querySelectorAll('.qnav button').forEach(b => b.onclick = () => pick(+b.dataset.j));
+      l.practice.forEach((t, j) => tryBlock(document.getElementById('prk' + j), t, 'prk' + j, l.id + '_try' + j, () => { mark(); renderSide(); }));
+      mark(); pick(0);
+      document.getElementById('prevL').onclick = () => go(cur - 1);
+      if (nextP) document.getElementById('nextP').onclick = () => go(cur + 1);
+    }
+
+    function renderUnitPractice() {
+      if (!practiceUnlocked()) {
+        const m = document.getElementById('main');
+        m.innerHTML = `<div class="crumb">Chapter ${CH.num} / ${CH.unit} Practice</div>
+        <h1 class="lt">🔒 Practice Locked</h1>
+        <p class="ls">Complete all ${allTopicsCount()} topics across ${SECTIONS.length} chapters to unlock ${CH.unit} Practice.</p>
+        <div class="card">
+          <p><b>Progress:</b></p>
+          <ul>
+            ${SECTIONS.map(sec => `<li><b>${sec.title}:</b> ${sec.lessons.filter(lessonDone).length} / ${sec.lessons.length} topics completed</li>`).join('')}
+          </ul>
+        </div>
+        <div class="foot"><button class="ghost" id="prevL">◀ ${pageTitle(PAGES[cur - 1])}</button></div>`;
+        document.getElementById('prevL').onclick = () => go(cur - 1);
+        return;
+      }
+
+      const practice = CH.practice;
+      const nextP = PAGES[cur + 1];
+      const m = document.getElementById('main');
+      
+      // Calculate progress
+      const completed = practice.filter((_, j) => prog['practice_' + j]).length;
+      const total = practice.length;
+      const pct = Math.round((completed / total) * 100);
+      
+      m.innerHTML = `<div class="crumb">Chapter ${CH.num} · ${CH.unit} / ${CH.unit} Practice</div>
+      <h1 class="lt">${CH.unit} Practice</h1>
+      <p class="ls">Comprehensive revision exercises covering all ${allTopicsCount()} topics across ${SECTIONS.length} chapters. Complete all exercises to unlock the final assessment.</p>
+      
+      <div class="card" style="margin-bottom:20px;background:var(--acc-bg);border-color:var(--acc)">
+        <p style="font-size:1.1em;margin:0"><b>Progress:</b> ${completed} / ${total} exercises completed (${pct}%)</p>
+        <div style="background:var(--line);height:8px;border-radius:4px;margin-top:10px;overflow:hidden">
+          <div style="background:var(--acc);height:100%;width:${pct}%;transition:width 0.3s"></div>
+        </div>
+      </div>
+      
+      ${qnav('practice', practice.map((p, j) => p.label || `Exercise ${j + 1}`))}
+      ${practice.map((_, j) => `<div class="qitem" data-g="practice" data-j="${j}"><div class="card" id="practice${j}"></div></div>`).join('')}
+      
+      <div class="foot">
+        <button class="ghost" id="prevL">◀ ${pageTitle(PAGES[cur - 1])}</button>
+        ${nextP ? `<button class="pri" id="nextP"${practiceComplete() ? '' : ' disabled title="Complete all practice exercises first"'}>Next: ${pageTitle(nextP)} ▶</button>` : ''}
+      </div>`;
+      
+      const pick = j => {
+        m.querySelectorAll('.qitem[data-g="practice"]').forEach(el => el.hidden = +el.dataset.j !== j);
+        m.querySelectorAll('.qnav button').forEach(b => b.classList.toggle('on', +b.dataset.j === j));
+        refreshEditors(m);
+      };
+      
+      const updateProgress = () => {
+        const done = practice.filter((_, j) => prog['practice_' + j]).length;
+        const pct = Math.round((done / total) * 100);
+        m.querySelector('.card p').innerHTML = `<b>Progress:</b> ${done} / ${total} exercises completed (${pct}%)`;
+        m.querySelector('.card div div').style.width = pct + '%';
+      };
+      
+      const mark = () => {
+        m.querySelectorAll('.qnav button').forEach(b => b.classList.toggle('done', !!prog['practice_' + b.dataset.j]));
+        updateProgress();
+        const nextBtn = m.querySelector('#nextP');
+        if (nextBtn) {
+          if (practiceComplete()) {
+            nextBtn.disabled = false;
+            nextBtn.removeAttribute('title');
+          } else {
+            nextBtn.disabled = true;
+            nextBtn.setAttribute('title', 'Complete all practice exercises first');
+          }
+        }
+        renderSide();
+      };
+      
+      m.querySelectorAll('.qnav button').forEach(b => b.onclick = () => pick(+b.dataset.j));
+      
+      practice.forEach((t, j) => {
+        tryBlock(document.getElementById('practice' + j), t, 'practice' + j, 'practice_' + j, mark);
+      });
+      
+      mark(); 
+      pick(0);
+      
+      document.getElementById('prevL').onclick = () => go(cur - 1);
+      if (nextP) {
+        document.getElementById('nextP').onclick = () => {
+          if (practiceComplete()) go(cur + 1);
+        };
+      }
+    }
+
+    function renderUnitQuiz() {
+      if (!unitQuizUnlocked()) {
+        const m = document.getElementById('main');
+        const topicsComplete = allTopicsComplete();
+        const practiceComp = practiceComplete();
+        
+        m.innerHTML = `<div class="crumb">Chapter ${CH.num} / ${CH.unit} Final Assessment</div>
+        <h1 class="lt">🔒 Quiz Locked</h1>
+        <p class="ls">Complete all requirements to unlock the ${CH.unit} Final Assessment.</p>
+        <div class="card">
+          <p><b>Requirements:</b></p>
+          <ol style="font-size:1.05em;line-height:1.8">
+            <li style="color:${topicsComplete ? 'var(--ok)' : 'var(--ink)'}">
+              ${topicsComplete ? '✓' : '○'} Complete all ${allTopicsCount()} topics across ${SECTIONS.length} chapters
+              ${!topicsComplete ? `<ul style="margin-top:6px;font-size:0.9em;color:var(--muted)">
+                ${SECTIONS.map(sec => `<li><b>${sec.title}:</b> ${sec.lessons.filter(lessonDone).length} / ${sec.lessons.length} topics completed</li>`).join('')}
+              </ul>` : ''}
+            </li>
+            <li style="color:${practiceComp ? 'var(--ok)' : topicsComplete ? 'var(--ink)' : 'var(--muted)'}">
+              ${practiceComp ? '✓' : '○'} Complete all ${CH.unit} Practice exercises
+              ${topicsComplete && !practiceComp ? ' <span style="color:var(--hl);font-weight:600">(Available now!)</span>' : ''}
+            </li>
+          </ol>
+        </div>
+        <div class="foot">
+          <button class="ghost" id="prevL">◀ ${pageTitle(PAGES[cur - 1])}</button>
+        </div>`;
+        document.getElementById('prevL').onclick = () => go(cur - 1);
+        return;
+      }
+
+      const Q = CH.quiz, nextP = PAGES[cur + 1];
+      const m = document.getElementById('main');
+      m.innerHTML = `<div class="crumb">Chapter ${CH.num} · ${CH.unit} / ${CH.unit} Final Assessment</div>
+      <h1 class="lt">${CH.unit} Final Assessment</h1>
+      <p class="ls">${Q.length} MCQ questions covering all ${allTopicsCount()} topics across ${SECTIONS.length} chapters. Pass mark: 50% (${Math.ceil(Q.length * 0.5)} / ${Q.length} correct)</p>
+      <div class="card">${Q.map((q, i) => `<div class="qz"><div><b>${i + 1}.</b> ${esc(q.q)}</div><div class="opts" data-q="${i}">${q.o.map(o => `<button data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="qr${i}" style="margin-top:6px;font-size:.9em"></div></div>`).join('')}
+      <div class="row"><button class="pri" id="qSub">Submit Quiz</button><button class="ghost" id="qAgain">Start Again</button><span class="err" id="qErr"></span></div>
+      <div id="qScore" style="margin-top:16px;font-size:1.05em;line-height:1.6"></div></div>
+      <div class="foot"><button class="ghost" id="prevL">◀ ${pageTitle(PAGES[cur - 1])}</button>${nextP ? `<button class="pri" id="nextS">Next: ${pageTitle(nextP)} ▶</button>` : ''}</div>`;
+      
+      const ans = {};
+      m.querySelectorAll('.opts').forEach(o => o.querySelectorAll('button').forEach(b => b.onclick = () => { 
+        ans[o.dataset.q] = b.dataset.v; 
+        document.getElementById('qErr').textContent = ''; 
+        o.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); 
+      }));
+      
+      document.getElementById('qSub').onclick = () => {
+        const miss = Q.map((_, i) => i).filter(i => !(i in ans));
+        if (miss.length) { 
+          document.getElementById('qErr').textContent = 'Please answer all questions. Missing: ' + miss.map(x => x + 1).join(', '); 
+          return; 
+        }
+        
+        let sc = 0;
+        Q.forEach((q, i) => { 
+          const ok = ans[i] === q.a; 
+          if (ok) sc++; 
+          const result = ok 
+            ? '<div style="color:#0a0"><b>✓ Correct</b></div>' 
+            : `<div style="color:#c33"><b>✗ Incorrect</b></div><div style="margin-top:4px"><b>Your answer:</b> ${esc(ans[i])}</div><div><b>Correct answer:</b> ${esc(q.a)}</div>`;
+          const explanation = q.explain ? `<div style="margin-top:6px;padding:8px;background:#f5f5f5;border-radius:4px"><b>Explanation:</b> ${esc(q.explain)}</div>` : '';
+          document.getElementById('qr' + i).innerHTML = result + explanation;
+        });
+        
+        const pct = Math.round(sc / Q.length * 100);
+        const passed = pct >= 50;
+        const passStatus = passed 
+          ? '<div style="color:#0a0;font-size:1.3em;margin-top:8px"><b>✓ PASSED</b></div>' 
+          : '<div style="color:#c33;font-size:1.3em;margin-top:8px"><b>✗ NOT PASSED</b></div>';
+        
+        document.getElementById('qScore').innerHTML = `
+          <div style="padding:16px;background:#f9f9f9;border-radius:8px;border:2px solid ${passed ? '#0a0' : '#c33'}">
+            <div style="font-size:1.3em"><b>Score: ${sc} / ${Q.length}</b> (${pct}%)</div>
+            <div>Correct: <span style="color:#0a0;font-weight:bold">${sc}</span> | Incorrect: <span style="color:#c33;font-weight:bold">${Q.length - sc}</span></div>
+            ${passStatus}
+            <div style="margin-top:8px;font-size:0.9em">Pass mark: 50% (${Math.ceil(Q.length * 0.5)} correct answers required)</div>
+          </div>`;
+        
+        if (passed) { 
+          prog[CH.qkey] = 1; 
+          store.set(prog); 
+          renderSide(); 
+        }
+        
+        // Scroll to top to see score
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      
+      document.getElementById('qAgain').onclick = () => {
+        // Clear all stored answers and results
+        Q.forEach((_, i) => {
+          delete ans[i];
+          document.getElementById('qr' + i).innerHTML = '';
+        });
+        document.getElementById('qScore').innerHTML = '';
+        document.getElementById('qErr').textContent = '';
+        m.querySelectorAll('.opts button').forEach(b => b.classList.remove('sel'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      
+      document.getElementById('prevL').onclick = () => go(cur - 1);
+      if (nextP) document.getElementById('nextS').onclick = () => go(cur + 1);
+    }
+
+    function renderSummary() {
+      const allLessons = SECTIONS.flatMap(s => s.lessons);
+      const doneCount = allLessons.filter(lessonDone).length;
+      const solvedItems = [];
+      allLessons.forEach(l => {
+        const tasks = l.practice || l.tryit || [];
+        tasks.forEach((t, j) => {
+          const k = l.id + '_try' + j;
+          if (prog[k] && prog[k + '_code']) solvedItems.push({ title: l.title, label: t.label || `Task ${j + 1}`, code: prog[k + '_code'] });
+        });
+      });
+      const m = document.getElementById('main');
+      m.innerHTML = `<div class="crumb">Chapter ${CH.num} · ${CH.unit} / Summary</div>
+  <h1 class="lt">Chapter ${CH.num} Summary &amp; Code Export</h1>
+  <p class="ls">Sub-topics &amp; practice completed: <b>${doneCount} / ${allLessons.length}</b> · Chapter ${CH.num} Final Quiz: <b>${prog[CH.qkey] ? 'Passed ✓' : 'Not passed yet'}</b></p>
+  <div class="card">
+    <h3>Download Your Solved Chapter ${CH.num} (${CH.unit}) Solutions</h3>
+    <p class="intro">${solvedItems.length ? `Unlocked <b>${solvedItems.length}</b> solved answer(s). Unanswered tasks stay locked until solved.` : 'No tasks solved yet. Answer and pass a task in <b>Try it yourself</b> or <b>Practice</b> to unlock its solution export.'}</p>
+    <button class="pri" id="dlJava"${solvedItems.length ? '' : ' disabled'}>${solvedItems.length ? `Download Chapter${CH.num}_Solutions.java` : '🔒 Solve at least 1 task to unlock'}</button>
+  </div>
+  <div class="foot"><button class="ghost" id="prevL">◀ ${pageTitle(PAGES[cur - 1])}</button><span></span></div>`;
+      document.getElementById('prevL').onclick = () => go(cur - 1);
+      if (solvedItems.length) {
+        document.getElementById('dlJava').onclick = () => {
+          let txt = `// Linux Internals (Linux OS) - Chapter ${CH.num} (${CH.unit}) Solved Solutions\n\n`;
+          solvedItems.forEach(it => { txt += `// === ${it.title} (${it.label}) ===\n${it.code}\n\n`; });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+          a.download = `Chapter${CH.num}_Solutions.java`;
+          a.click();
+        };
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (PAGES[cur].home || PAGES[cur].quiz || PAGES[cur].summary || PAGES[cur].locked || (PAGES[cur].l && PAGES[cur].l.practice) || tab !== 'learn' || /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { document.getElementById('sNext').click(); e.preventDefault(); }
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { document.getElementById('sPrev').click(); e.preventDefault(); }
+    });
+
+    go(0);
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(() => { });
+    }
+  </script>
+</body>
+
+</html>
